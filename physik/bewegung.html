@@ -16,7 +16,7 @@
 <template id="dc-template">
 <div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px 28px 48px; display: flex; flex-direction: column; gap: 20px">
 
-<nav aria-label="Szenen" style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← Übersicht</a><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="kraftgesetz.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">2. Kraftgesetz →</a></div></nav>
+<nav aria-label="Szenen" style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← Übersicht</a><a href="zusammenfassung-1.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">Zusammenfassung</a></div><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="kraftgesetz.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">2. Kraftgesetz →</a></div></nav>
 
 <header style="display: flex; flex-direction: column; gap: 6px">
 <div class="tag">Physik Klasse 9 · Szene 1 von 5</div>
@@ -50,7 +50,7 @@
 </label>
 <label style="display: flex; flex-direction: column; gap: 6px">
 <span class="lbl">Beschleunigung a<span class="val" style="color: #6d28d9">{{ aSetTxt }} m/s²</span></span>
-<input type="range" min="-2" max="2" step="0.1" value="{{ a }}" onChange="{{ onA }}">
+<input type="range" min="-10" max="10" step="0.1" value="{{ a }}" onChange="{{ onA }}">
 </label>
 <div style="display: flex; gap: 8px">
 <button class="btn pri" style="flex: 1" onClick="{{ toggleRun }}">{{ runLabel }}</button>
@@ -212,15 +212,16 @@ class Component extends DCLogic {
     this.stage = st;
     const sc = st.scene;
     // Boden + Straße
-    const grass = new T.Mesh(new T.PlaneGeometry(600, 200), P.mat('#cfe3c2', { rough: 1 }));
+    const grass = new T.Mesh(new T.PlaneGeometry(1400, 300), P.mat('#cfe3c2', { rough: 1 }));
     grass.rotation.x = -Math.PI / 2; grass.position.y = -0.02; grass.receiveShadow = true; sc.add(grass);
-    const road = new T.Mesh(new T.PlaneGeometry(320, 8), P.mat('#5b6472', { rough: 0.9 }));
-    road.rotation.x = -Math.PI / 2; road.position.set(20, 0, 0); road.receiveShadow = true; sc.add(road);
-    for (let x = -140; x <= 180; x += 4) {
+    const road = new T.Mesh(new T.PlaneGeometry(1100, 8), P.mat('#5b6472', { rough: 0.9 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(50, 0, 0); road.receiveShadow = true; sc.add(road);
+    for (let x = -500; x <= 600; x += 4) {
       const d = new T.Mesh(new T.PlaneGeometry(2, 0.18), P.mat('#f8fafc'));
       d.rotation.x = -Math.PI / 2; d.position.set(x + 1, 0.01, 0); sc.add(d);
     }
-    for (let x = -120; x <= 160; x += 10) {
+    for (let x = -480; x <= 580; x += 10) {
+      if (Math.abs(x) > 100 && x % 50 !== 0) continue;
       const post = P.box(0.15, x === 0 ? 2.2 : 1.2, 0.15, x === 0 ? '#c2410c' : '#f8fafc');
       post.position.set(x, (x === 0 ? 2.2 : 1.2) / 2, -4.6); sc.add(post);
       const lab = P.label(x + ' m', { height: 0.9, color: x === 0 ? '#c2410c' : '#0f172a' });
@@ -267,13 +268,15 @@ class Component extends DCLogic {
     this.car.position.x = x;
     this.wheels.forEach((w) => { w.rotation.y = -x / 0.45; });
     const dir = new T.Vector3(v >= 0 ? 1 : -1, 0, 0);
-    this.vArrow.userData.set(new T.Vector3(x + (v >= 0 ? 2.1 : -2.1), 1.3, 0), dir, Math.abs(v) * 0.5);
-    this.vLab.position.set(x + (v >= 0 ? 1 : -1) * (2.4 + Math.abs(v) * 0.25), 2.1, 0);
+    const vl = Math.min(14, Math.abs(v) * 0.5);
+    this.vArrow.userData.set(new T.Vector3(x + (v >= 0 ? 2.1 : -2.1), 1.3, 0), dir, vl);
+    this.vLab.position.set(x + (v >= 0 ? 1 : -1) * (2.4 + vl / 2), 2.1, 0);
     this.vLab.userData.setText('v = ' + window.PhysLab.fmt(v, 1) + ' m/s');
     const a = this.state.a;
-    this.aArrow.userData.set(new T.Vector3(x, 3.0, 0), new T.Vector3(a >= 0 ? 1 : -1, 0, 0), Math.abs(a) * 1.5);
+    const al = Math.min(10, Math.abs(a) * 1.0);
+    this.aArrow.userData.set(new T.Vector3(x, 3.0, 0), new T.Vector3(a >= 0 ? 1 : -1, 0, 0), al);
     this.aLab.visible = Math.abs(a) > 0.001;
-    this.aLab.position.set(x + (a >= 0 ? 1 : -1) * (Math.abs(a) * 1.5 + 1.6), 3.0, 0);
+    this.aLab.position.set(x + (a >= 0 ? 1 : -1) * (al + 1.6), 3.0, 0);
     this.aLab.userData.setText('a = ' + window.PhysLab.fmt(a, 1) + ' m/s²');
     this.ghosts.forEach(([g, gl], k) => {
       const vis = k <= t + 1e-6;
@@ -388,7 +391,7 @@ class Component extends DCLogic {
     let aMeaning = Math.abs(aC) < 1e-9 ? 'a = 0: Die Geschwindigkeit bleibt gleich.' : (aC > 0 ? 'a > 0: v nimmt zu.' : 'a < 0: v nimmt ab (Verzögerung, Bremsen).');
     const presets = [
       { name: 'Heft: 2 m/s', v0: 2, a: 0 }, { name: 'Stillstand', v0: 0, a: 0 }, { name: 'Rückwärts', v0: -3, a: 0 },
-      { name: 'Anfahren', v0: 0, a: 2 }, { name: 'Bremsen', v0: 10, a: -1.5 }
+      { name: 'Anfahren', v0: 0, a: 2 }, { name: 'Sportwagen', v0: 0, a: 8 }, { name: 'Bremsen', v0: 10, a: -1.5 }
     ].map((p) => Object.assign(p, { pick: () => this.setParam({ v0: p.v0, a: p.a }) }));
     const isDet = st.mode === 'det';
     return {

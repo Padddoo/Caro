@@ -174,7 +174,15 @@
       var fs = 64, pad = 22;
       ctx.font = '600 ' + fs + 'px Inter, system-ui, sans-serif';
       var w = Math.ceil(ctx.measureText(t).width) + pad * 2;
-      c.width = w; c.height = fs + pad * 1.4;
+      var h2 = fs + pad * 1.4;
+      if (c.width !== w || c.height !== h2) {
+        c.width = w; c.height = h2;
+        // WebGL2-Texturen haben feste Größe: bei neuer Größe neue Textur anlegen
+        if (sp.material.map) { sp.material.map.dispose(); }
+        tex = new T.CanvasTexture(c); tex.encoding = T.sRGBEncoding;
+        sp.material.map = tex; sp.material.needsUpdate = true;
+      }
+      ctx.clearRect(0, 0, c.width, c.height);
       ctx.font = '600 ' + fs + 'px Inter, system-ui, sans-serif';
       if (o.bg !== null) {
         ctx.fillStyle = o.bg || 'rgba(255,255,255,0.92)';

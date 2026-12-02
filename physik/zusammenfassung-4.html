@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zusammenfassung 4: Federkraft: Hookesches Gesetz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+body{margin:0;background:#f1f5f9;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px}
+.btn{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;cursor:pointer}
+.btn:hover{background:#f8fafc}
+.btn.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.btn.pri:hover{background:#1e40af}
+.btn.on{background:#eff6ff;border-color:#1d4ed8;color:#1d4ed8}
+.chip{font:600 17px 'Space Grotesk',Inter,sans-serif;min-height:60px;padding:6px 14px;border-radius:12px;border:2px solid #e2e8f0;background:#fff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:#94a3b8}
+.chip.on{border-color:#1d4ed8;background:#eff6ff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+.fr>span:last-child{padding:1px 4px 0}
+input[type=range]{width:100%;accent-color:#1d4ed8;height:28px;margin:0}
+.lbl{font:600 13px Inter,system-ui,sans-serif;color:#334155;display:flex;justify-content:space-between;align-items:baseline}
+.val{font:600 15px 'Space Grotesk',Inter,sans-serif;color:#0f172a}
+.big{font:500 23px 'Space Grotesk',Inter,sans-serif;line-height:1.6}
+.res{background:#fde68a;border-radius:8px;padding:2px 8px;font-weight:700}
+.muted{color:#475569}
+.step{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:15px}
+.step b{color:#334155;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.tag{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:#1d4ed8}
+.hint{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.sum{width:1180px;height:760px;box-sizing:border-box;padding:20px 24px;display:flex;flex-direction:column;gap:14px;background:#f1f5f9;overflow:hidden}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:7px}
+.bt{font:700 18px 'Space Grotesk',Inter,sans-serif;display:flex;align-items:center;gap:8px;margin:0}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.tx{font-size:15px;line-height:1.45;margin:0}
+.tx b{font-weight:700}
+.fxs{display:flex;flex-wrap:wrap;gap:6px}
+.fx{font:600 19px 'Space Grotesk',Inter,sans-serif;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:4px 10px;display:inline-flex;align-items:center;gap:4px;line-height:1.25}
+.fx.main{background:#eff6ff;border-color:#93c5fd;font-size:24px}
+.ul{margin:0;padding-left:18px;font-size:15px;line-height:1.45;display:flex;flex-direction:column;gap:3px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font:600 14px Inter,sans-serif;text-decoration:none;color:#0f172a}
+.nav a.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.tbl th{color:#334155;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.ex{background:#fffbeb;border-color:#fcd34d}
+</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f1f5f9}#dc-root{transform-origin:top left;position:absolute;left:0;top:0}</style>
+<script>function fit(){var r=document.getElementById("dc-root");var s=Math.min(innerWidth/1180,innerHeight/760);r.style.transform="scale("+s+")";r.style.left=Math.max(0,(innerWidth-1180*s)/2)+"px";r.style.top=Math.max(0,(innerHeight-760*s)/2)+"px";}addEventListener("resize",fit);addEventListener("DOMContentLoaded",fit);</script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div class="sum">
+<header style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div class="tag" style="color: #0e7490">Zusammenfassung 4 von 5 · Physik Klasse 9</div>
+<h1 style="margin: 0; font: 700 28px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Federkraft: Hookesches Gesetz</h1>
+</div>
+<nav class="nav" aria-label="Navigation" style="display: flex; gap: 8px; flex: none"><a href="index.html">Übersicht</a><a class="pri" href="federkraft.html" style="background: #0e7490; border-color: #0e7490">Zur Szene →</a></nav>
+</header>
+<div class="cols">
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #0e7490"></span>Hookesches Gesetz</h2>
+<p class="tx">Kraft und Längenänderung einer Feder sind <b>proportional</b>: doppelte Kraft, doppelte Dehnung.</p>
+<div class="fxs"><span class="fx main" style="background: #ecfeff; border-color: #67e8f9">F = D · s</span><span class="fx">D = <span class="fr"><span>F</span><span>s</span></span></span><span class="fx">s = <span class="fr"><span>F</span><span>D</span></span></span></div>
+<table class="tbl"><tr><th>Größe</th><th>Zeichen</th><th>Einheit</th></tr><tr><td>Federkraft</td><td>F</td><td>N</td></tr><tr><td>Federkonstante</td><td>D</td><td>N/m (oder N/cm)</td></tr><tr><td>Längenänderung</td><td>s</td><td>m</td></tr></table>
+</section>
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #0f172a"></span>Anwendung</h2>
+<p class="tx">Der <b>Federkraftmesser</b> nutzt das Gesetz: Die Dehnung der Feder zeigt die Kraft an.</p>
+</section>
+</div>
+
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #0e7490"></span>F-s-Diagramm</h2>
+<svg width="100%" height="150" viewBox="0 0 330 150" role="img" aria-label="F-s-Diagramm: harte Feder steile Gerade, weiche Feder flache Gerade, beide durch den Ursprung">
+<path d="M30 8 V128 H320" stroke="#334155" stroke-width="1.5" fill="none"></path>
+<path d="M30 128 L170 14" stroke="#0e7490" stroke-width="3.5"></path>
+<path d="M30 128 L240 72 Q280 64 315 62" stroke="#22d3ee" stroke-width="3.5" fill="none"></path>
+<path d="M240 72 L300 56" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4"></path>
+<text x="176" y="22" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0e7490">hart: großes D</text>
+<text x="150" y="112" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0e7490">weich: kleines D</text>
+<text x="262" y="52" font-family="Inter, sans-serif" font-size="11" fill="#b91c1c">überdehnt</text>
+<text x="300" y="144" font-family="Inter, sans-serif" font-size="12" fill="#0f172a">s</text>
+<text x="14" y="16" font-family="Inter, sans-serif" font-size="12" fill="#0f172a">F</text>
+</svg>
+<p class="tx"><b>Ursprungsgerade:</b> F und s proportional. Die <b>Steigung ist D</b>. Je größer D, desto härter die Feder.</p>
+</section>
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #b91c1c"></span>Wann gilt das Gesetz?</h2>
+<p class="tx">Nur im <b>elastischen Bereich</b>. Wird die Feder überdehnt, verformt sie sich <b>plastisch</b>, geht nicht mehr ganz zurück, und die Gerade knickt ab.</p>
+</section>
+</div>
+
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #0f172a"></span>Was ist s genau?</h2>
+<div class="fxs"><span class="fx">s = Länge mit Last − Ausgangslänge</span></div>
+<p class="tx">s ist die <b>Änderung</b>, nicht die Länge selbst. Gilt für Dehnung und Stauchung. Vor dem Rechnen <b>cm in m umrechnen</b>!</p>
+</section>
+<section class="box ex">
+<h2 class="bt">Beispiel aus dem Heft</h2>
+<p class="tx">Feder 40 cm, mit 450 N auf 25 cm gestaucht. Gesucht: D<br>s = 40 cm − 25 cm = 15 cm = 0,15 m<br>D = F : s = 450 N : 0,15 m = <b>3 000 N/m</b></p>
+<p class="tx">Dieselbe Feder mit 1 300 N. Gesucht: s<br>s = F : D = 1 300 N : 3 000 N/m ≈ <b>0,433 m</b></p>
+</section>
+</div>
+</div>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>

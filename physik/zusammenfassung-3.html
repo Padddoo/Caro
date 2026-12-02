@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zusammenfassung 3: Gewichtskraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+body{margin:0;background:#f1f5f9;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px}
+.btn{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;cursor:pointer}
+.btn:hover{background:#f8fafc}
+.btn.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.btn.pri:hover{background:#1e40af}
+.btn.on{background:#eff6ff;border-color:#1d4ed8;color:#1d4ed8}
+.chip{font:600 17px 'Space Grotesk',Inter,sans-serif;min-height:60px;padding:6px 14px;border-radius:12px;border:2px solid #e2e8f0;background:#fff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:#94a3b8}
+.chip.on{border-color:#1d4ed8;background:#eff6ff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+.fr>span:last-child{padding:1px 4px 0}
+input[type=range]{width:100%;accent-color:#1d4ed8;height:28px;margin:0}
+.lbl{font:600 13px Inter,system-ui,sans-serif;color:#334155;display:flex;justify-content:space-between;align-items:baseline}
+.val{font:600 15px 'Space Grotesk',Inter,sans-serif;color:#0f172a}
+.big{font:500 23px 'Space Grotesk',Inter,sans-serif;line-height:1.6}
+.res{background:#fde68a;border-radius:8px;padding:2px 8px;font-weight:700}
+.muted{color:#475569}
+.step{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:15px}
+.step b{color:#334155;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.tag{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:#1d4ed8}
+.hint{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.sum{width:1180px;height:760px;box-sizing:border-box;padding:20px 24px;display:flex;flex-direction:column;gap:14px;background:#f1f5f9;overflow:hidden}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:7px}
+.bt{font:700 18px 'Space Grotesk',Inter,sans-serif;display:flex;align-items:center;gap:8px;margin:0}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.tx{font-size:15px;line-height:1.45;margin:0}
+.tx b{font-weight:700}
+.fxs{display:flex;flex-wrap:wrap;gap:6px}
+.fx{font:600 19px 'Space Grotesk',Inter,sans-serif;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:4px 10px;display:inline-flex;align-items:center;gap:4px;line-height:1.25}
+.fx.main{background:#eff6ff;border-color:#93c5fd;font-size:24px}
+.ul{margin:0;padding-left:18px;font-size:15px;line-height:1.45;display:flex;flex-direction:column;gap:3px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font:600 14px Inter,sans-serif;text-decoration:none;color:#0f172a}
+.nav a.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.tbl th{color:#334155;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.ex{background:#fffbeb;border-color:#fcd34d}
+</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f1f5f9}#dc-root{transform-origin:top left;position:absolute;left:0;top:0}</style>
+<script>function fit(){var r=document.getElementById("dc-root");var s=Math.min(innerWidth/1180,innerHeight/760);r.style.transform="scale("+s+")";r.style.left=Math.max(0,(innerWidth-1180*s)/2)+"px";r.style.top=Math.max(0,(innerHeight-760*s)/2)+"px";}addEventListener("resize",fit);addEventListener("DOMContentLoaded",fit);</script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div class="sum">
+<header style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div class="tag" style="color: #047857">Zusammenfassung 3 von 5 · Physik Klasse 9</div>
+<h1 style="margin: 0; font: 700 28px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Gewichtskraft</h1>
+</div>
+<nav class="nav" aria-label="Navigation" style="display: flex; gap: 8px; flex: none"><a href="index.html">Übersicht</a><a class="pri" href="gewichtskraft.html" style="background: #047857; border-color: #047857">Zur Szene →</a></nav>
+</header>
+<div class="cols">
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #047857"></span>Gewichtskraft</h2>
+<p class="tx">Die Gewichtskraft ist <b>Masse mal Ortsfaktor</b>.</p>
+<div class="fxs"><span class="fx main" style="background: #ecfdf5; border-color: #6ee7b7">F_G = m · g</span><span class="fx">m = <span class="fr"><span>F_G</span><span>g</span></span></span><span class="fx">g = <span class="fr"><span>F_G</span><span>m</span></span></span></div>
+<table class="tbl"><tr><th>Ort</th><th>Ortsfaktor g</th></tr><tr><td>Erde</td><td><b>9,81 N/kg</b> (Faustwert 10)</td></tr><tr><td>Mond</td><td><b>1,62 N/kg</b></td></tr></table>
+<p class="tx">N/kg ist dasselbe wie m/s².</p>
+</section>
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #0f172a"></span>Faustregel Erde</h2>
+<p class="tx"><b>1 kg ≈ 10 N</b> &nbsp;·&nbsp; <b>100 g ≈ 1 N</b></p>
+</section>
+</div>
+
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #047857"></span>Masse oder Gewichtskraft?</h2>
+<table class="tbl"><tr><th></th><th>Masse</th><th>Gewichtskraft</th></tr><tr><td>Zeichen</td><td>m</td><td>F_G</td></tr><tr><td>Einheit</td><td>kg</td><td>N</td></tr><tr><td>Messgerät</td><td>Waage</td><td>Federkraftmesser</td></tr><tr><td>Hängt vom Ort ab?</td><td><b>nein</b>, überall gleich</td><td><b>ja</b>, Erde ≠ Mond</td></tr></table>
+</section>
+<section class="box ex">
+<h2 class="bt">Beispiel aus dem Heft</h2>
+<p class="tx">Klotz mit m = 0,2 kg<br>Erde: F_G = 0,2 kg · 9,81 N/kg ≈ <b>2 N</b><br>Mond: F_G = 0,2 kg · 1,62 N/kg ≈ <b>0,32 N</b><br>Die Masse bleibt 0,2 kg.</p>
+</section>
+</div>
+
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #c2410c"></span>Wohin zeigt die Gewichtskraft?</h2>
+<div style="display: flex; gap: 10px; align-items: center">
+<svg width="120" height="120" viewBox="0 0 230 230" role="img" aria-label="Erdkugel: die Gewichtskraft zeigt in Deutschland und Australien zum Erdmittelpunkt" style="flex: none">
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"></path></marker></defs>
+<circle cx="115" cy="115" r="78" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="3"></circle>
+<circle cx="115" cy="115" r="6" fill="#0f172a"></circle>
+<circle cx="115" cy="24" r="10" fill="#0f172a"></circle><circle cx="115" cy="206" r="10" fill="#0f172a"></circle>
+<line x1="140" y1="30" x2="140" y2="90" stroke="#c2410c" stroke-width="6" marker-end="url(#ah3)"></line>
+<line x1="140" y1="200" x2="140" y2="140" stroke="#c2410c" stroke-width="6" marker-end="url(#ah3)"></line>
+</svg>
+<p class="tx" style="font-size: 13px">Oben: Deutschland<br>Unten: Australien<br>Beide Pfeile zeigen zum Erdmittelpunkt.</p>
+</div>
+<ul class="ul"><li><b>Erdanziehung (Schwerkraft)</b> zieht jeden Körper zum Erdmittelpunkt.</li><li><b>Gewichtskraft:</b> Damit drückt ein Körper auf seine Unterlage oder zieht an seiner Aufhängung.</li><li><b>„Unten“</b> heißt immer: Richtung Erdmittelpunkt.</li><li><b>Lot:</b> zeigt die Richtung der Gewichtskraft, steht im 90°-Winkel auf einer waagerechten Fläche.</li></ul>
+</section>
+</div>
+</div>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>

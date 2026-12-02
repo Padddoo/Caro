@@ -43,9 +43,7 @@
 
         .back:hover { color: #fff; }
 
-        .title-section {
-            text-align: right;
-        }
+        .title-section { text-align: right; }
 
         .page-number {
             font-size: 0.7rem;
@@ -85,13 +83,8 @@
             transition: border-color 0.3s ease;
         }
 
-        .section-item:first-child {
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .section-item:hover {
-            border-color: rgba(255, 255, 255, 0.35);
-        }
+        .section-item:first-child { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .section-item:hover { border-color: rgba(255, 255, 255, 0.35); }
 
         .section-number {
             font-size: 0.7rem;
@@ -99,11 +92,10 @@
             letter-spacing: 0.15em;
             color: rgba(255, 255, 255, 0.35);
             flex-shrink: 0;
+            min-width: 36px;
         }
 
-        .section-info {
-            flex: 1;
-        }
+        .section-info { flex: 1; }
 
         .section-title {
             font-size: 1.1rem;
@@ -118,10 +110,27 @@
             color: rgba(255, 255, 255, 0.45);
         }
 
+        .section-links {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .section-link {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .section-link:hover { color: #fff; }
+
         .section-arrow {
             font-size: 0.85rem;
             color: rgba(255, 255, 255, 0.35);
             transition: color 0.3s ease, transform 0.3s ease;
+            align-self: center;
         }
 
         .section-item:hover .section-arrow {
@@ -146,46 +155,61 @@
         </div>
 
         <div class="content">
-            <a href="physik/bewegung.html" class="section-item">
+            <div class="section-item">
                 <span class="section-number">02.1</span>
                 <div class="section-info">
                     <p class="section-title">Bewegung & Diagramme</p>
                     <p class="section-desc">v = s : t · a = Δv : Δt · s-t- und v-t-Diagramm</p>
+                    <div class="section-links">
+                        <a href="physik/bewegung.html" class="section-link">Experiment →</a>
+                        <a href="physik/zusammenfassung-1.html" class="section-link">Zusammenfassung →</a>
+                    </div>
                 </div>
-                <span class="section-arrow">→</span>
-            </a>
-            <a href="physik/kraftgesetz.html" class="section-item">
+            </div>
+            <div class="section-item">
                 <span class="section-number">02.2</span>
                 <div class="section-info">
                     <p class="section-title">Kräfte & Kraftgesetz</p>
                     <p class="section-desc">F = m · a · Vergleichsbahn und Trägheit</p>
+                    <div class="section-links">
+                        <a href="physik/kraftgesetz.html" class="section-link">Experiment →</a>
+                        <a href="physik/zusammenfassung-2.html" class="section-link">Zusammenfassung →</a>
+                    </div>
                 </div>
-                <span class="section-arrow">→</span>
-            </a>
-            <a href="physik/gewichtskraft.html" class="section-item">
+            </div>
+            <div class="section-item">
                 <span class="section-number">02.3</span>
                 <div class="section-info">
                     <p class="section-title">Gewichtskraft</p>
                     <p class="section-desc">F_G = m · g · Erde, Mond, Mars, Jupiter</p>
+                    <div class="section-links">
+                        <a href="physik/gewichtskraft.html" class="section-link">Experiment →</a>
+                        <a href="physik/zusammenfassung-3.html" class="section-link">Zusammenfassung →</a>
+                    </div>
                 </div>
-                <span class="section-arrow">→</span>
-            </a>
-            <a href="physik/federkraft.html" class="section-item">
+            </div>
+            <div class="section-item">
                 <span class="section-number">02.4</span>
                 <div class="section-info">
                     <p class="section-title">Federkraft (Hooke)</p>
                     <p class="section-desc">F = D · s · Messtabelle und F-s-Diagramm</p>
+                    <div class="section-links">
+                        <a href="physik/federkraft.html" class="section-link">Experiment →</a>
+                        <a href="physik/zusammenfassung-4.html" class="section-link">Zusammenfassung →</a>
+                    </div>
                 </div>
-                <span class="section-arrow">→</span>
-            </a>
-            <a href="physik/reibung.html" class="section-item">
+            </div>
+            <div class="section-item">
                 <span class="section-number">02.5</span>
                 <div class="section-info">
                     <p class="section-title">Reibung & schiefe Ebene</p>
                     <p class="section-desc">Haft-, Gleit-, Rollreibung · Ebene kippen</p>
+                    <div class="section-links">
+                        <a href="physik/reibung.html" class="section-link">Experiment →</a>
+                        <a href="physik/zusammenfassung-5.html" class="section-link">Zusammenfassung →</a>
+                    </div>
                 </div>
-                <span class="section-arrow">→</span>
-            </a>
+            </div>
         </div>
     </div>
 </body>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zusammenfassung 2: Kräfte und Kraftgesetz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+body{margin:0;background:#f1f5f9;font-family:Inter,system-ui,sans-serif;color:#0f172a}
+a{color:#1d4ed8}a:hover{color:#1e3a8a}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px}
+.btn{font:600 14px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;cursor:pointer}
+.btn:hover{background:#f8fafc}
+.btn.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.btn.pri:hover{background:#1e40af}
+.btn.on{background:#eff6ff;border-color:#1d4ed8;color:#1d4ed8}
+.chip{font:600 17px 'Space Grotesk',Inter,sans-serif;min-height:60px;padding:6px 14px;border-radius:12px;border:2px solid #e2e8f0;background:#fff;color:#0f172a;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:#94a3b8}
+.chip.on{border-color:#1d4ed8;background:#eff6ff}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+.fr>span:last-child{padding:1px 4px 0}
+input[type=range]{width:100%;accent-color:#1d4ed8;height:28px;margin:0}
+.lbl{font:600 13px Inter,system-ui,sans-serif;color:#334155;display:flex;justify-content:space-between;align-items:baseline}
+.val{font:600 15px 'Space Grotesk',Inter,sans-serif;color:#0f172a}
+.big{font:500 23px 'Space Grotesk',Inter,sans-serif;line-height:1.6}
+.res{background:#fde68a;border-radius:8px;padding:2px 8px;font-weight:700}
+.muted{color:#475569}
+.step{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:8px 0;border-top:1px solid #f1f5f9;font-size:15px}
+.step b{color:#334155;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.tag{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;color:#1d4ed8}
+.hint{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.sum{width:1180px;height:760px;box-sizing:border-box;padding:20px 24px;display:flex;flex-direction:column;gap:14px;background:#f1f5f9;overflow:hidden}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-height:0}
+.box{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:7px}
+.bt{font:700 18px 'Space Grotesk',Inter,sans-serif;display:flex;align-items:center;gap:8px;margin:0}
+.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.tx{font-size:15px;line-height:1.45;margin:0}
+.tx b{font-weight:700}
+.fxs{display:flex;flex-wrap:wrap;gap:6px}
+.fx{font:600 19px 'Space Grotesk',Inter,sans-serif;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:4px 10px;display:inline-flex;align-items:center;gap:4px;line-height:1.25}
+.fx.main{background:#eff6ff;border-color:#93c5fd;font-size:24px}
+.ul{margin:0;padding-left:18px;font-size:15px;line-height:1.45;display:flex;flex-direction:column;gap:3px}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font:600 14px Inter,sans-serif;text-decoration:none;color:#0f172a}
+.nav a.pri{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.tbl th{color:#334155;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.ex{background:#fffbeb;border-color:#fcd34d}
+</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#f1f5f9}#dc-root{transform-origin:top left;position:absolute;left:0;top:0}</style>
+<script>function fit(){var r=document.getElementById("dc-root");var s=Math.min(innerWidth/1180,innerHeight/760);r.style.transform="scale("+s+")";r.style.left=Math.max(0,(innerWidth-1180*s)/2)+"px";r.style.top=Math.max(0,(innerHeight-760*s)/2)+"px";}addEventListener("resize",fit);addEventListener("DOMContentLoaded",fit);</script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div class="sum">
+<header style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div class="tag" style="color: #c2410c">Zusammenfassung 2 von 5 · Physik Klasse 9</div>
+<h1 style="margin: 0; font: 700 28px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Kräfte und Kraftgesetz</h1>
+</div>
+<nav class="nav" aria-label="Navigation" style="display: flex; gap: 8px; flex: none"><a href="index.html">Übersicht</a><a class="pri" href="kraftgesetz.html" style="background: #c2410c; border-color: #c2410c">Zur Szene →</a></nav>
+</header>
+<div class="cols">
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #c2410c"></span>Woran erkennt man eine Kraft?</h2>
+<ul class="ul"><li><b>Bewegungsänderung:</b> schneller, langsamer oder andere Richtung</li><li><b>Verformung:</b> <b>elastisch</b> (geht zurück, z. B. Feder, Gummiband) oder <b>plastisch</b> (bleibt verformt, z. B. Knete, Autoblech)</li></ul>
+</section>
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #c2410c"></span>Der Kraftpfeil</h2>
+<svg width="100%" height="74" viewBox="0 0 330 74" role="img" aria-label="Kraftpfeil mit Angriffspunkt, Richtung und Länge">
+<rect x="10" y="22" width="54" height="40" rx="5" fill="#cbd5e1"></rect>
+<circle cx="64" cy="42" r="5" fill="#0f172a"></circle>
+<path d="M64 42 H238" stroke="#ea580c" stroke-width="5"></path><path d="M236 32 L256 42 L236 52 z" fill="#ea580c"></path>
+<path d="M64 14 H256" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"></path>
+<text x="160" y="10" font-family="Inter, sans-serif" font-size="12" text-anchor="middle" fill="#334155">Länge = Betrag</text>
+<text x="64" y="72" font-family="Inter, sans-serif" font-size="12" text-anchor="middle" fill="#334155">Angriffspunkt</text>
+<text x="262" y="46" font-family="Inter, sans-serif" font-size="12" fill="#334155">Richtung</text>
+</svg>
+<p class="tx">Einheit: <b>Newton (N)</b>, gemessen mit dem <b>Federkraftmesser</b>.</p>
+</section>
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #0f172a"></span>Trägheit</h2>
+<p class="tx">Ohne Kraft bleibt ein Körper <b>in Ruhe</b> oder bewegt sich mit <b>konstanter Geschwindigkeit</b> weiter. Im bremsenden Bus kippst du deshalb nach vorne.</p>
+</section>
+</div>
+
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #c2410c"></span>Kraftgesetz</h2>
+<p class="tx">Eine Kraft beschleunigt einen Körper. Wie stark, hängt von seiner Masse ab.</p>
+<div class="fxs"><span class="fx main" style="background: #fff7ed; border-color: #fdba74">F = m · a</span><span class="fx">a = <span class="fr"><span>F</span><span>m</span></span></span><span class="fx">m = <span class="fr"><span>F</span><span>a</span></span></span></div>
+<table class="tbl"><tr><th>Größe</th><th>Zeichen</th><th>Einheit</th></tr><tr><td>Kraft</td><td>F</td><td>N</td></tr><tr><td>Masse</td><td>m</td><td>kg</td></tr><tr><td>Beschleunigung</td><td>a</td><td>m/s²</td></tr></table>
+<div class="fxs"><span class="fx">1 N = 1 kg · 1 <span class="fr"><span>m</span><span>s²</span></span></span></div>
+<p class="tx">1 Newton beschleunigt 1 kg um 1 m/s².</p>
+</section>
+</div>
+
+<div class="col">
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #6d28d9"></span>Je-desto-Regeln</h2>
+<ul class="ul"><li>Gleiche Masse, <b>doppelte Kraft</b>: doppelte Beschleunigung</li><li>Gleiche Kraft, <b>doppelte Masse</b>: halbe Beschleunigung</li><li>Gleiche Masse, gleiche Kraft: gleiche Beschleunigung</li></ul>
+</section>
+<section class="box">
+<h2 class="bt"><span class="dot" style="background: #0f172a"></span>Wechselwirkung</h2>
+<p class="tx">Kräfte wirken immer zwischen <b>mindestens zwei Körpern</b>. Drückt A auf B, drückt B <b>gleich stark in Gegenrichtung</b> auf A.</p>
+</section>
+<section class="box ex">
+<h2 class="bt">Beispiel aus dem Heft</h2>
+<p class="tx">Fußball: m = 0,4 kg, F = 80 N. Gesucht: a<br>a = F : m = 80 N : 0,4 kg = <b>200 m/s²</b></p>
+<p class="tx">Auto: m = 1 200 kg, a = 2 m/s². Gesucht: F<br>F = m · a = 1 200 kg · 2 m/s² = <b>2 400 N</b></p>
+</section>
+</div>
+</div>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>

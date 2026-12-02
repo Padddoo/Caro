@@ -12,6 +12,9 @@ physik-lab/
   gewichtskraft.html   Szene 3: F_G = m · g (Erde, Mond, Mars, Jupiter)
   federkraft.html      Szene 4: F = D · s (Hooke)
   reibung.html         Szene 5: Haft-, Gleit-, Rollreibung, schiefe Ebene
+  zusammenfassung-1.html … zusammenfassung-5.html
+                       je eine Lernzusammenfassung pro Thema, genau eine iPad-Seite quer
+                       (1180 × 760, skaliert sich per Skript passend aufs Display)
   assets/
     three.min.js       Three.js r149 (lokal, kein CDN)
     physlab.js         gemeinsame Helfer: 3D-Bühne, Kraftpfeile, Etiketten, 2D-Diagramme
@@ -39,7 +42,7 @@ Achtung: Ich konnte das rohe HTML/CSS der Seite nicht einsehen, nur den Textinha
 1. **Ordner kopieren:** `physik-lab/` als `physik/` neben `index.html` ins Webroot legen, also `/physik/index.html`, `/physik/assets/…`
 2. **Navigation erweitern:** In der Startseiten-`index.html` einen Eintrag **`02 Physik`** ergänzen, der auf `physik/index.html` zeigt. Markup, Klassen und Schreibweise exakt wie bei `01 Geschichte` übernehmen.
 3. **Zurück-Link prüfen:** In `physik/index.html` zeigt „← Zurück zur Startseite“ auf `../index.html`. Wenn die Seite woanders liegt, den Pfad anpassen.
-4. **Optional, einheitlicher Look:** Die Übersicht `physik/index.html` im Stil von `geschichte.html` gestalten (Nummer „02“, Unterpunkte `02.1 Bewegung` … `02.5 Reibung`). Die fünf Szenen selbst bleiben unverändert, sie haben ihr eigenes Layout.
+4. **Optional, einheitlicher Look:** Die Übersicht `physik/index.html` im Stil von `geschichte.html` gestalten (Nummer „02“, Unterpunkte `02.1 Bewegung` … `02.5 Reibung`, jeweils mit Link auf Szene und Zusammenfassung). Szenen und Zusammenfassungen bleiben unverändert, sie haben ihr eigenes Layout. Die Zusammenfassungen dürfen nicht länger werden, sonst passen sie nicht mehr auf eine iPad-Seite.
 5. **Server prüfen:** `.js` muss mit `Content-Type: text/javascript` ausgeliefert werden (Standard bei nginx, Apache, Caddy). Nichts sonst nötig.
 6. **Testen:** jede Szene öffnen, „Losfahren“, „Anschieben“, „+ 50 g“, „Langsam ziehen“ klicken und die Konsole auf Fehler prüfen. Besonders auf iPad/Safari testen: Die 3D-Szene dreht man dort per Finger, und Mausrad-Zoom gibt es auf Touch nicht.
 
