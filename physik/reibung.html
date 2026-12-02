@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reibung und schiefe Ebene</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+
+<script src="assets/three.min.js"></script>
+<script src="assets/physlab.js"></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px 28px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<nav aria-label="Szenen" style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← Übersicht</a><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="federkraft.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← 4. Federkraft</a></div></nav>
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag" style="color: #a16207">Physik Klasse 9 · Szene 5 von 5</div>
+<h1 style="margin: 0; font: 700 34px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Reibung: Haften, Gleiten, Rollen und die schiefe Ebene</h1>
+<p class="muted" style="margin: 0; font-size: 16px; max-width: 860px">Losziehen kostet am meisten Kraft. Zieh den Klotz mit dem Federkraftmesser über verschiedene Untergründe und beobachte die Spitze im Kraft-Zeit-Diagramm. Danach kippst du die Ebene, bis der Klotz von selbst rutscht.</p>
+</header>
+
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn {{ zugCls }}" style="min-width: 220px" onClick="{{ setZug }}">Experiment 1: Losziehen</button>
+<button class="btn {{ ebeneCls }}" style="min-width: 220px" onClick="{{ setEbene }}">Experiment 2: Schiefe Ebene</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<div class="card" style="flex: 999 1 620px; min-width: 0; overflow: hidden; position: relative">
+<div ref="{{ stageRef }}" style="width: 100%; height: 440px; background: #e8eef6"></div>
+<div style="position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none">
+<sc-if value="{{ isZug }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #c2410c">F_Zug = {{ FzTxt }} N</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #1d4ed8">F_Reib = {{ FrTxt }} N</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">{{ phaseTxt }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ isEbene }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">α = {{ angTxt }}°</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #c2410c">F_G = {{ FGTxt }} N</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #6d28d9">F_H = {{ FHTxt }} N</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #047857">F_N = {{ FNTxt }} N</div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div class="card" style="flex: 1 1 320px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{ isZug }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Untergrund</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ surfaces }}" as="o" hint-placeholder-count="4">
+<button class="btn {{ o.cls }}" style="min-height: 44px; font-size: 13px; padding: 0 8px" onClick="{{ o.pick }}">{{ o.name }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; gap: 8px">
+<button class="btn pri" style="flex: 1" onClick="{{ startPull }}">{{ pullLabel }}</button>
+<button class="btn" onClick="{{ resetPull }}">Zurück</button>
+</div>
+<div class="hint">{{ zugExplain }}</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Reibungskräfte für diesen Klotz ({{ surfName }})</span>
+<sc-for list="{{ fbars }}" as="b" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 96px 1fr 60px; gap: 8px; align-items: center; font-size: 13px">
+<span>{{ b.name }}</span>
+<div style="height: 14px; background: #f1f5f9; border-radius: 7px; overflow: hidden"><div style="height: 100%; width: {{ b.w }}; background: {{ b.color }}; border-radius: 7px"></div></div>
+<span style="font: 600 13px 'Space Grotesk', sans-serif; text-align: right">{{ b.txt }} N</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isEbene }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Neigungswinkel α<span class="val">{{ angTxt }}°</span></span>
+<input type="range" min="0" max="45" step="1" value="{{ ang }}" onChange="{{ onAng }}">
+</label>
+<button class="btn" onClick="{{ resetSlide }}">Klotz wieder nach oben</button>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="lbl">Rutscht der Klotz?</span>
+<div style="display: grid; grid-template-columns: 120px 1fr 60px; gap: 8px; align-items: center; font-size: 13px">
+<span style="color: #6d28d9; font-weight: 600">F_H (hangab)</span>
+<div style="height: 14px; background: #f1f5f9; border-radius: 7px; overflow: hidden"><div style="height: 100%; width: {{ fhW }}; background: #7c3aed; border-radius: 7px"></div></div>
+<span style="font: 600 13px 'Space Grotesk', sans-serif; text-align: right">{{ FHTxt }} N</span>
+</div>
+<div style="display: grid; grid-template-columns: 120px 1fr 60px; gap: 8px; align-items: center; font-size: 13px">
+<span style="color: #1d4ed8; font-weight: 600">Haftreibung max.</span>
+<div style="height: 14px; background: #f1f5f9; border-radius: 7px; overflow: hidden"><div style="height: 100%; width: {{ fhaW }}; background: #2563eb; border-radius: 7px"></div></div>
+<span style="font: 600 13px 'Space Grotesk', sans-serif; text-align: right">{{ FHaTxt }} N</span>
+</div>
+<div class="hint" style="border-color: {{ slideBorder }}"><b>{{ slideTitle }}</b><br>{{ slideText }}</div>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px">
+<section class="card" style="padding: 20px 18px 12px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font: 700 19px 'Space Grotesk', sans-serif">Kraft-Zeit-Diagramm am Federkraftmesser</h2>
+<canvas ref="{{ cvRef }}" style="width: 100%; height: 280px; display: block" role="img" aria-label="Zugkraft über der Zeit beim Losziehen"></canvas>
+<div class="muted" style="font-size: 13px">Die Spitze ist die Haftreibung (Losreißen), das Plateau danach die Gleit- bzw. Rollreibung. Frühere Messungen bleiben grau stehen, damit du Untergründe vergleichen kannst.</div>
+</section>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="tag" style="color: #a16207">Formeln · Reibung</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Die Regeln zum Rechnen und Begründen</h2>
+<div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<div class="big">F_Roll &lt; F_Gleit &lt; F_Haft</div>
+<div class="muted" style="font-size: 14px; margin-top: -8px">Mit deinem Klotz auf {{ surfName }}: {{ orderTxt }}</div>
+<div class="big" style="font-size: 20px">Losziehen gelingt, wenn: F_Zug &gt; F_Haft</div>
+<div class="muted" style="font-size: 14px; margin-top: -8px">Heft-Experiment (Klotz auf Holz): 1,7 N zum Losziehen, 1,3 N zum Weiterziehen.</div>
+<div class="big" style="font-size: 20px">Gleichmäßig weiterziehen: F_Zug = F_Gleit</div>
+<div class="big" style="font-size: 20px">Schiefe Ebene, Rutschen, wenn: F_H &gt; F_Haft</div>
+<div class="muted" style="font-size: 14px; margin-top: -8px">Je steiler die Ebene, desto größer F_H. Gewichtskraft des Klotzes: F_G = m · g = {{ massTxt }} kg · 9,81 N/kg = {{ FGTxt }} N.</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 14px; line-height: 1.5">
+<div><b>Reibung verringern:</b><br>Öl oder Schmiere, Kugellager, Rollen statt Schieben</div>
+<div><b>Reibung erhöhen:</b><br>Sand bei Glatteis, Reifenprofil, rauer Untergrund</div>
+</div>
+</section>
+</div>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div class="tag" style="color: #a16207">Aufgaben aus dem Heft · Rechenschema</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Erst selbst überlegen, dann Lösung aufklappen</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="4">
+<div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font: 700 16px 'Space Grotesk', sans-serif">{{ k.title }}</div>
+<div style="font-size: 15px; line-height: 1.45">{{ k.text }}</div>
+<button class="btn" style="align-self: flex-start" onClick="{{ k.toggle }}">{{ k.btn }}</button>
+<sc-if value="{{ k.open }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="step"><b>Gegeben</b><span>{{ k.geg }}</span></div>
+<div class="step"><b>Gesucht</b><span>{{ k.ges }}</span></div>
+<div class="step"><b>Regel</b><span>{{ k.formel }}</span></div>
+<div class="step"><b>Lösung</b><span>{{ k.rech }}</span></div>
+<div class="step"><b>Antwort</b><span style="font-weight: 600">{{ k.antw }}</span></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.SURF = {
+      holz: { name: 'Holz', haft: 1.7, gleit: 1.3, color: '#c8a27a', kind: 'Gleitreibung' },
+      eis: { name: 'Eis', haft: 0.3, gleit: 0.18, color: '#dbeafe', kind: 'Gleitreibung' },
+      sand: { name: 'Sandpapier', haft: 3.1, gleit: 2.5, color: '#92400e', kind: 'Gleitreibung' },
+      rollen: { name: 'Holz mit Rollen', haft: 0.4, gleit: 0.22, color: '#c8a27a', kind: 'Rollreibung' }
+    };
+    this.M = 0.35; this.MU_H = 0.45; this.MU_G = 0.35;
+    this.state = Object.assign({}, this.state || {}, {
+      mode: 'zug', surf: 'holz', phase: 'ruhe', t: 0, Fz: 0, x: 0, hist: [], old: [],
+      ang: 10, u: 6.2, uv: 0, open: {}
+    });
+    this.stageRef = (el) => { this.stageEl = el; };
+    this.cvRef = (el) => { this.cv = el; };
+  }
+  componentDidMount() { this.init(); this.draw(); this._r = () => this.draw(); window.addEventListener('resize', this._r); }
+  componentDidUpdate(pp, ps) { if (!this.stage) this.init(); if (this.stage) this.applyMode(); this.draw(); }
+  componentWillUnmount() { if (this.stage) this.stage.dispose(); this.stage = null; window.removeEventListener('resize', this._r); }
+
+  init() {
+    if (this.stage || !this.stageEl || !window.PhysLab || !window.THREE) return;
+    const P = window.PhysLab, T = window.THREE;
+    const st = P.createStage(this.stageEl, { bg: '#efe7dc', yaw: 0.35, pitch: 0.38, dist: 11, fogNear: 30, fogFar: 90, shadowSize: 14 });
+    this.stage = st;
+    const sc = st.scene;
+    const floor = new T.Mesh(new T.PlaneGeometry(200, 200), P.mat('#d6d3d1', { rough: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
+    // --- Experiment 1 ---
+    const zg = new T.Group(); sc.add(zg); this.zg = zg;
+    this.top = P.box(16, 0.25, 3, '#c8a27a', { rough: 0.8 }); this.top.position.set(5, 1.6, 0); zg.add(this.top);
+    [[-2.6, -1.3], [12.6, -1.3], [-2.6, 1.3], [12.6, 1.3]].forEach(([x, z]) => { const l = P.box(0.2, 1.5, 0.2, '#8b6b47'); l.position.set(x, 0.75, z); zg.add(l); });
+    for (let x = 0; x <= 10; x += 1) { const l = P.label(x * 10 + ' cm', { height: 0.25, bg: null }); l.position.set(x, 1.78, 1.35); zg.add(l); }
+    this.blk = new T.Group(); zg.add(this.blk);
+    const b = P.box(1.4, 0.7, 1.0, '#334155', { rough: 0.5 }); b.position.y = 0.35; this.blk.add(b); this.blkBody = b;
+    const bl = P.label('0,35 kg', { height: 0.28 }); bl.position.set(0, 0.35, 0.52); this.blk.add(bl);
+    this.rollers = [];
+    [-0.45, 0.45].forEach((x) => { const r = P.cyl(0.12, 0.12, 1.1, '#94a3b8', { metal: 0.6 }); r.rotation.x = Math.PI / 2; r.position.set(x, 0.12, 0); this.blk.add(r); this.rollers.push(r); });
+    // Kraftmesser waagerecht
+    this.meter = new T.Group(); zg.add(this.meter);
+    const tube = new T.Mesh(new T.CylinderGeometry(0.12, 0.12, 1.6, 24, 1, true), new T.MeshStandardMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.5, side: T.DoubleSide }));
+    tube.rotation.z = Math.PI / 2; tube.position.x = 0.8; this.meter.add(tube);
+    const hook = P.cyl(0.02, 0.02, 0.4, '#475569', { metal: 0.8 }); hook.rotation.z = Math.PI / 2; hook.position.x = -0.2; this.meter.add(hook);
+    this.meterRod = P.cyl(0.09, 0.09, 1.6, '#fef3c7'); this.meterRod.rotation.z = Math.PI / 2; this.meter.add(this.meterRod);
+    this.zArrow = P.arrow('#ea580c', 0.06); zg.add(this.zArrow);
+    this.rArrow = P.arrow('#2563eb', 0.06); zg.add(this.rArrow);
+    this.zLab = P.label('F_Zug', { height: 0.3, color: '#c2410c' }); zg.add(this.zLab);
+    this.rLab = P.label('F_Reib', { height: 0.3, color: '#1d4ed8' }); zg.add(this.rLab);
+    // --- Experiment 2 ---
+    const eg = new T.Group(); sc.add(eg); this.eg = eg;
+    const stand = P.box(0.3, 0.3, 3, '#57534e'); stand.position.set(0, 0.15, 0); eg.add(stand);
+    this.ramp = new T.Group(); this.ramp.position.set(0, 0.3, 0); eg.add(this.ramp);
+    const plate = P.box(8, 0.15, 2.6, '#c8a27a', { rough: 0.8 }); plate.position.set(4, -0.075, 0); this.ramp.add(plate);
+    this.eblk = P.box(1.2, 0.6, 0.9, '#334155', { rough: 0.5 }); this.ramp.add(this.eblk);
+    this.gArrow = P.arrow('#ea580c', 0.05); eg.add(this.gArrow);
+    this.hArrow = P.arrow('#7c3aed', 0.05); eg.add(this.hArrow);
+    this.nArrow = P.arrow('#059669', 0.05); eg.add(this.nArrow);
+    this.gLab = P.label('F_G', { height: 0.3, color: '#c2410c' }); eg.add(this.gLab);
+    this.hLab = P.label('F_H', { height: 0.3, color: '#6d28d9' }); eg.add(this.hLab);
+    this.nLab = P.label('F_N', { height: 0.3, color: '#047857' }); eg.add(this.nLab);
+    const ground2 = P.box(9, 0.3, 2.6, '#a8a29e'); ground2.position.set(-4.7, 0.15, 0); eg.add(ground2);
+    eg.position.set(0, 0, -30);
+    this.curMode = null;
+    this.applyMode();
+    st.onFrame((dt) => this.tick(dt));
+  }
+  applyMode() {
+    const T = window.THREE;
+    const st = this.state;
+    const s = this.SURF[st.surf];
+    this.top.material.color = new T.Color(s.color);
+    this.rollers.forEach((r) => { r.visible = st.surf === 'rollen'; });
+    this.blkBody.position.y = st.surf === 'rollen' ? 0.59 : 0.35;
+    if (st.mode !== this.curMode) {
+      this.curMode = st.mode;
+      this.zg.visible = st.mode === 'zug'; this.eg.visible = st.mode === 'ebene';
+      if (st.mode === 'zug') { this.stage.setFollow(() => new T.Vector3(this.blk.position.x + 1.5, 1.9, 0)); this.stage.setView({ yaw: 0.35, pitch: 0.38, dist: 10 }); }
+      else { this.stage.setFollow(() => new T.Vector3(2.5, 2.2, -30)); this.stage.setView({ yaw: 0.05, pitch: 0.18, dist: 14 }); }
+    }
+  }
+  tick(dt) {
+    const T = window.THREE, P = window.PhysLab;
+    const st = this.state;
+    if (st.mode === 'zug') {
+      const s = this.SURF[st.surf];
+      if (st.phase === 'ziehen' || st.phase === 'gleiten') {
+        let { t, Fz, x, phase } = st;
+        t += dt;
+        if (phase === 'ziehen') { Fz += 0.7 * dt; if (Fz > s.haft) { phase = 'gleiten'; } }
+        else { Fz += (s.gleit + 0.03 * Math.sin(t * 23) - Fz) * Math.min(1, dt * 12); x += 0.5 * dt; }
+        const hist = st.hist.concat([[t, Fz]]);
+        if (x > 8.5 || t > 12) phase = 'fertig';
+        this.setState({ t, Fz, x, phase, hist });
+      }
+      const x = this.state.x, Fz = this.state.Fz;
+      const Fr = this.state.phase === 'gleiten' || this.state.phase === 'fertig' ? (this.state.phase === 'fertig' ? 0 : s.gleit) : Math.min(Fz, s.haft);
+      const y0 = 1.725;
+      this.blk.position.set(x, y0, 0);
+      this.rollers.forEach((r) => { r.rotation.y = -x / 0.12; });
+      const by = y0 + (st.surf === 'rollen' ? 0.59 : 0.35);
+      const ext = Fz * 0.35;
+      this.meter.position.set(x + 0.7 + 0.4, by, 0);
+      this.meterRod.position.x = 0.8 + ext;
+      const end = x + 1.1 + 0.8 + ext + 0.8;
+      const za = Math.max(0.001, Fz * 0.8);
+      this.zArrow.userData.set(new T.Vector3(end, by, 0), new T.Vector3(1, 0, 0), this.state.phase === 'fertig' ? 0 : za);
+      this.zLab.visible = this.state.phase !== 'fertig' && Fz > 0.01;
+      this.zLab.position.set(end + za / 2, by + 0.35, 0);
+      this.zLab.userData.setText('F_Zug = ' + P.fmt(Fz, 2) + ' N');
+      const ra = Fr * 0.8;
+      const ry = y0 + 0.06;
+      this.rArrow.userData.set(new T.Vector3(x - 0.7, ry, 0.7), new T.Vector3(-1, 0, 0), ra);
+      this.rLab.visible = Fr > 0.01;
+      this.rLab.position.set(x - 0.7 - ra / 2, ry + 0.35, 0.7);
+      this.rLab.userData.setText('F_Reib = ' + P.fmt(Fr, 2) + ' N');
+    } else {
+      const a = st.ang * Math.PI / 180;
+      const FG = this.M * 9.81, FH = FG * Math.sin(a), FN = FG * Math.cos(a), Fha = this.MU_H * FN;
+      let { u, uv } = st;
+      if (uv > 0 || FH > Fha) {
+        const acc = 9.81 * (Math.sin(a) - this.MU_G * Math.cos(a));
+        uv = Math.max(0, uv + Math.max(acc, uv > 0 ? acc : 0) * dt);
+        u = u - uv * dt;
+        if (u <= 0.6) { u = 0.6; uv = 0; }
+        if (u !== st.u || uv !== st.uv) this.setState({ u, uv });
+      }
+      this.ramp.rotation.z = a;
+      this.eblk.position.set(this.state.u, 0.3, 0);
+      const c = new T.Vector3(this.state.u, 0.3, 0); this.ramp.localToWorld(c); this.eg.worldToLocal(c);
+      const sc = 0.55;
+      this.gArrow.userData.set(c, new T.Vector3(0, -1, 0), FG * sc);
+      const down = new T.Vector3(-Math.cos(a), -Math.sin(a), 0);
+      const into = new T.Vector3(Math.sin(a), -Math.cos(a), 0);
+      this.hArrow.userData.set(c, down, FH * sc);
+      this.nArrow.userData.set(c, into, FN * sc);
+      this.gLab.position.copy(c).add(new T.Vector3(0.35, -FG * sc - 0.2, 0.6)); this.gLab.userData.setText('F_G = ' + P.fmt(FG, 2) + ' N');
+      this.hLab.position.copy(c).add(down.clone().multiplyScalar(FH * sc + 0.5)).add(new T.Vector3(0, 0.25, 0.6)); this.hLab.userData.setText('F_H = ' + P.fmt(FH, 2) + ' N');
+      this.hLab.visible = FH > 0.05;
+      this.nLab.position.copy(c).add(into.clone().multiplyScalar(FN * sc + 0.3)).add(new T.Vector3(0, 0, 0.7)); this.nLab.userData.setText('F_N = ' + P.fmt(FN, 2) + ' N');
+    }
+  }
+  draw() {
+    const P = window.PhysLab; if (!P || !this.cv) return;
+    const st = this.state;
+    const all = st.old.concat([{ pts: st.hist }]);
+    const tmax = Math.max(6, ...all.map((h) => (h.pts.length ? h.pts[h.pts.length - 1][0] : 0)));
+    P.plot(this.cv, {
+      xmin: 0, xmax: tmax, ymin: 0, ymax: 3.6, xlabel: 't in s', ylabel: 'F in N',
+      series: st.old.map((h) => ({ pts: h.pts, color: '#cbd5e1', width: 2 })).concat([{ pts: st.hist, color: '#c2410c', width: 3 }]),
+      extra: (ctx, X, Y) => {
+        ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        st.old.forEach((h) => { if (!h.pts.length) return; const p = h.pts[h.pts.length - 1]; ctx.fillStyle = '#64748b'; ctx.fillText(h.name, X(p[0]) + 4, Y(p[1]) - 2); });
+        if (!st.hist.length) return;
+        let pk = st.hist.reduce((m, p) => (p[1] > m[1] ? p : m), [0, 0]);
+        if (st.phase !== 'ziehen') { ctx.fillStyle = '#c2410c'; ctx.beginPath(); ctx.arc(X(pk[0]), Y(pk[1]), 5, 0, 7); ctx.fill(); ctx.fillText('Haftreibung ' + P.fmt(pk[1], 2) + ' N', X(pk[0]) + 8, Y(pk[1]) - 4); }
+      }
+    });
+  }
+  renderVals() {
+    const P = window.PhysLab || { fmt: (x) => String(x) };
+    const f = P.fmt, st = this.state, s = this.SURF[st.surf];
+    const sel = (k, v) => (k === v ? 'on' : '');
+    const resetPull = (extra) => {
+      const old = st.hist.length ? st.old.concat([{ pts: st.hist, name: s.name }]).slice(-4) : st.old;
+      this.setState(Object.assign({ phase: 'ruhe', t: 0, Fz: 0, x: 0, hist: [], old }, extra || {}));
+    };
+    const surfaces = Object.keys(this.SURF).map((id) => ({ name: this.SURF[id].name, cls: sel(st.surf, id), pick: () => resetPull({ surf: id }) }));
+    const phaseTxt = { ruhe: 'Klotz ruht', ziehen: 'Klotz haftet noch', gleiten: s.kind === 'Rollreibung' ? 'Klotz rollt' : 'Klotz gleitet', fertig: 'Ende der Messstrecke' }[st.phase];
+    const Fr = st.phase === 'gleiten' ? s.gleit : st.phase === 'fertig' ? 0 : Math.min(st.Fz, s.haft);
+    let zugExplain;
+    if (st.phase === 'ruhe') zugExplain = 'Drück „Langsam ziehen“. Die Zugkraft steigt gleichmäßig an. Was glaubst du: Bei welcher Kraft reißt der Klotz los?';
+    else if (st.phase === 'ziehen') zugExplain = 'Der Klotz bewegt sich noch nicht. Die Haftreibung ist genau so groß wie die Zugkraft und hält dagegen, bis zu ihrem Höchstwert ' + f(s.haft, 2) + ' N.';
+    else zugExplain = 'Bei ' + f(s.haft, 2) + ' N ist der Klotz losgerissen (F_Zug > F_Haft). Zum gleichmäßigen Weiterziehen reichen ' + f(s.gleit, 2) + ' N: ' + s.kind + ' ist kleiner als Haftreibung.';
+    const fmax = 3.2;
+    const fbars = [
+      { name: 'Haftreibung', v: s.haft, color: '#1e3a8a' },
+      { name: s.kind, v: s.gleit, color: '#3b82f6' }
+    ].map((b) => ({ name: b.name, w: (b.v / fmax * 100) + '%', color: b.color, txt: f(b.v, 2) }));
+    const a = st.ang * Math.PI / 180, FG = this.M * 9.81, FH = FG * Math.sin(a), FN = FG * Math.cos(a), FHa = this.MU_H * FN;
+    const slides = FH > FHa || st.uv > 0;
+    const angCrit = Math.atan(this.MU_H) * 180 / Math.PI;
+    const holz = this.SURF.holz, roll = this.SURF.rollen;
+    const orderTxt = 'Roll ' + f(roll.gleit, 2) + ' N < Gleit ' + f(holz.gleit, 2) + ' N < Haft ' + f(holz.haft, 2) + ' N (Holz, mit und ohne Rollen)';
+    const open = st.open;
+    const mk = (id, o) => Object.assign(o, { open: !!open[id], btn: open[id] ? 'Lösung zuklappen' : 'Lösung zeigen', toggle: () => this.setState({ open: Object.assign({}, open, { [id]: !open[id] }) }) });
+    const tasks = [
+      mk('r1', { title: 'Experiment: Klotz auf Holz', text: 'Zum Losziehen zeigt der Kraftmesser 1,7 N, zum Weiterziehen 1,3 N. Welche Reibungsarten sind das, und um wie viel ist die eine größer?', geg: 'F₁ = 1,7 N (Losziehen); F₂ = 1,3 N (Weiterziehen)', ges: 'Reibungsarten, Unterschied', formel: 'Losziehen: F_Zug > F_Haft;  Weiterziehen: F_Zug = F_Gleit', rech: 'F_Haft ≈ 1,7 N;  F_Gleit = 1,3 N;  1,7 N − 1,3 N = 0,4 N', antw: 'Die Haftreibung (1,7 N) ist um 0,4 N größer als die Gleitreibung (1,3 N).' }),
+      mk('r2', { title: 'Reibungsarten ordnen', text: 'Ordne nach Größe: Ein Wagen rollt, ein Buch rutscht über den Tisch, ein Glas steht fest auf dem Tisch.', geg: 'Rollen (Wagen), Gleiten (Buch), Haften (Glas)', ges: 'Reihenfolge der Reibungskräfte', formel: 'F_Roll < F_Gleit < F_Haft', rech: 'Wagen: Rollreibung < Buch: Gleitreibung < Glas: Haftreibung', antw: 'Rollreibung ist am kleinsten, Haftreibung am größten.' }),
+      mk('r3', { title: 'Reibung im Alltag', text: 'Warum streut man bei Glatteis Sand, und warum haben Maschinen Kugellager?', geg: 'Glatteis: sehr kleine Reibung; Maschine: Reibung stört', ges: 'Begründung', formel: 'Rauer Untergrund erhöht die Reibung, Rollen statt Gleiten verringert sie', rech: 'Sand macht den Untergrund rau → mehr Haftreibung für Schuhe und Reifen. Kugellager ersetzen Gleitreibung durch die kleinere Rollreibung.', antw: 'Sand erhöht die Reibung, Kugellager verringern sie.' }),
+      mk('r4', { title: 'Schiefe Ebene', text: 'Der Holzklotz rutscht bei 30°, aber nicht bei 15°. Begründe mit F_H und der Haftreibung.', geg: 'α₁ = 15° (haftet); α₂ = 30° (rutscht)', ges: 'Begründung', formel: 'Rutschen, wenn F_H > F_Haft. Je steiler, desto größer F_H', rech: 'Bei 15° ist F_H noch kleiner als die Haftreibung. Bei 30° ist F_H größer als die Haftreibung. Dazwischen (im Experiment 20–30°) liegt die Grenze.', antw: 'Bei 30° ist die Hangabtriebskraft größer als die Haftreibung, deshalb rutscht der Klotz.' })
+    ];
+    const pullLabel = st.phase === 'ruhe' ? 'Langsam ziehen' : st.phase === 'fertig' ? 'Noch einmal' : 'Läuft …';
+    return {
+      stageRef: this.stageRef, cvRef: this.cvRef,
+      isZug: st.mode === 'zug', isEbene: st.mode === 'ebene', zugCls: sel(st.mode, 'zug'), ebeneCls: sel(st.mode, 'ebene'),
+      setZug: () => this.setState({ mode: 'zug' }), setEbene: () => this.setState({ mode: 'ebene' }),
+      FzTxt: f(st.Fz, 2), FrTxt: f(Fr, 2), phaseTxt, surfaces, surfName: s.name,
+      startPull: () => { if (st.phase === 'ruhe') this.setState({ phase: 'ziehen' }); else if (st.phase === 'fertig') resetPull({ phase: 'ziehen' }); },
+      resetPull: () => resetPull(), pullLabel, zugExplain, fbars,
+      ang: st.ang, angTxt: f(st.ang, 0), onAng: (e) => this.setState({ ang: parseFloat(e.target.value) }),
+      resetSlide: () => this.setState({ u: 6.2, uv: 0 }),
+      FGTxt: f(FG, 2), FHTxt: f(FH, 2), FNTxt: f(FN, 2), FHaTxt: f(FHa, 2), massTxt: f(this.M, 2),
+      fhW: (FH / FG * 100) + '%', fhaW: Math.min(100, FHa / FG * 100) + '%',
+      slideTitle: slides ? 'Ja, der Klotz rutscht: F_H > F_Haft' : 'Nein, der Klotz haftet: F_H ≤ F_Haft',
+      slideText: slides ? 'Ab etwa ' + f(angCrit, 0) + '° ist die Hangabtriebskraft größer als die Haftreibung. Beim Rutschen wirkt nur noch die kleinere Gleitreibung.' : 'Erhöhe den Winkel. Je steiler die Ebene, desto größer F_H und desto kleiner F_N (der Klotz wird weniger stark an die Fläche gedrückt).',
+      slideBorder: slides ? '#c4b5fd' : '#e2e8f0',
+      orderTxt, tasks
+    };
+  }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Federkraft – Hookesches Gesetz F = D · s</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+
+<script src="assets/three.min.js"></script>
+<script src="assets/physlab.js"></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px 28px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<nav aria-label="Szenen" style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← Übersicht</a><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="gewichtskraft.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← 3. Gewichtskraft</a><a href="reibung.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">5. Reibung →</a></div></nav>
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag" style="color: #0e7490">Physik Klasse 9 · Szene 4 von 5</div>
+<h1 style="margin: 0; font: 700 34px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Federkraft: Hookesches Gesetz F = D · s</h1>
+<p class="muted" style="margin: 0; font-size: 16px; max-width: 860px">Häng Wägestücke zu je 50 g an die Feder. Jede Messung landet als Punkt im F-s-Diagramm. Liegen alle Punkte auf einer Geraden durch den Ursprung, sind Kraft und Dehnung proportional. Die Steigung ist die Federkonstante D.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<div class="card" style="flex: 999 1 560px; min-width: 0; overflow: hidden; position: relative">
+<div ref="{{ stageRef }}" style="width: 100%; height: 500px; background: #e8eef6"></div>
+<div style="position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none">
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">{{ nTxt }} × 50 g = {{ massTxt }} g</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #c2410c">F = {{ FTxt }} N</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #0e7490">s = {{ sCmTxt }} cm</div>
+</div>
+<sc-if value="{{ damaged }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 14px; right: 14px; bottom: 14px; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600">Feder überdehnt! Sie ist jetzt plastisch verformt und geht nicht mehr ganz zurück. Das Hookesche Gesetz gilt nicht mehr.</div>
+</sc-if>
+</div>
+
+<div class="card" style="flex: 1 1 340px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Feder wählen</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ springs }}" as="p" hint-placeholder-count="3">
+<button class="btn {{ p.cls }}" style="min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-items: center; line-height: 1.15; padding: 0 6px" onClick="{{ p.pick }}"><span>{{ p.name }}</span><span style="font-weight: 500; font-size: 12px">{{ p.sub }}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Wägestücke (je 50 g)<span class="val">{{ nTxt }} Stück</span></span>
+<div style="display: flex; gap: 8px">
+<button class="btn" style="flex: 1; font-size: 18px" onClick="{{ minus }}" aria-label="Wägestück abnehmen">− 50 g</button>
+<button class="btn pri" style="flex: 1; font-size: 18px" onClick="{{ plus }}" aria-label="Wägestück anhängen">+ 50 g</button>
+</div>
+</div>
+<div style="display: flex; gap: 8px">
+<button class="btn {{ erdeCls }}" style="flex: 1" onClick="{{ setErde }}">Erde (9,81 N/kg)</button>
+<button class="btn {{ mondCls }}" style="flex: 1" onClick="{{ setMond }}">Mond (1,62 N/kg)</button>
+</div>
+<button class="btn" onClick="{{ newSpring }}">Neue Feder einsetzen, Messung löschen</button>
+<div class="hint"><b>Je größer D, desto härter die Feder.</b><br>s = Länge mit Last − Ausgangslänge ({{ L0Txt }} cm). Das Gesetz gilt nur, solange die Feder nicht überdehnt wird. Probier mit der weichen Feder (max. 10 Stück) aus, was ab etwa {{ limitTxt }} N passiert.</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px">
+<section class="card" style="padding: 20px 18px 12px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font: 700 19px 'Space Grotesk', sans-serif">F-s-Diagramm <span class="muted" style="font: 500 14px Inter">Steigung = Federkonstante D</span></h2>
+<canvas ref="{{ cvRef }}" style="width: 100%; height: 300px; display: block" role="img" aria-label="F-s-Diagramm mit Messpunkten"></canvas>
+<div style="font-size: 14px; font-weight: 600; color: #0e7490">{{ fitTxt }}</div>
+</section>
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font: 700 19px 'Space Grotesk', sans-serif">Messtabelle</h2>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums">
+<thead><tr style="text-align: right; color: #334155"><th style="text-align: left; padding: 6px 8px; border-bottom: 2px solid #e2e8f0">Nr.</th><th style="padding: 6px 8px; border-bottom: 2px solid #e2e8f0">m in g</th><th style="padding: 6px 8px; border-bottom: 2px solid #e2e8f0">F in N</th><th style="padding: 6px 8px; border-bottom: 2px solid #e2e8f0">s in cm</th><th style="padding: 6px 8px; border-bottom: 2px solid #e2e8f0">s in m</th><th style="padding: 6px 8px; border-bottom: 2px solid #e2e8f0">F : s in N/m</th></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+<tr style="text-align: right; color: {{ r.color }}"><td style="text-align: left; padding: 5px 8px; border-bottom: 1px solid #f1f5f9">{{ r.nr }}</td><td style="padding: 5px 8px; border-bottom: 1px solid #f1f5f9">{{ r.m }}</td><td style="padding: 5px 8px; border-bottom: 1px solid #f1f5f9">{{ r.F }}</td><td style="padding: 5px 8px; border-bottom: 1px solid #f1f5f9">{{ r.scm }}</td><td style="padding: 5px 8px; border-bottom: 1px solid #f1f5f9">{{ r.sm }}</td><td style="padding: 5px 8px; border-bottom: 1px solid #f1f5f9; font-weight: 700">{{ r.D }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<div class="muted" style="font-size: 13px">Wenn F : s in jeder Zeile gleich bleibt, sind F und s proportional. Rot = Messung nach dem Überdehnen.</div>
+</section>
+</div>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="tag" style="color: #0e7490">Formel · Hookesches Gesetz</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Was ist gesucht? Tippe die passende Umformung an.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip {{ cF }}" onClick="{{ gF }}">F = D · s</button>
+<button class="chip {{ cD }}" onClick="{{ gD }}">D = <span class="fr"><span>F</span><span>s</span></span></button>
+<button class="chip {{ cS }}" onClick="{{ gS }}">s = <span class="fr"><span>F</span><span>D</span></span></button>
+</div>
+<div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div class="muted" style="font-size: 13px; font-weight: 600">Eingesetzt mit der aktuellen Messung (Feder: {{ springName }}, D = {{ DTxt }} N/m). Erst cm in m umrechnen: {{ sCmTxt }} cm = {{ sMTxt }} m</div>
+<sc-if value="{{ isGF }}" hint-placeholder-val="{{ false }}">
+<div class="big">F = D · s = {{ DTxt }} <span style="font-size: 17px">N/m</span> · {{ sMTxt }} m = <span class="res">{{ FcalcTxt }} N</span></div>
+</sc-if>
+<sc-if value="{{ isGD }}" hint-placeholder-val="{{ true }}">
+<div class="big">D = <span class="fr"><span>F</span><span>s</span></span> = <span class="fr"><span>{{ FTxt }} N</span><span>{{ sMTxt }} m</span></span> = <span class="res">{{ DcalcTxt }}</span></div>
+</sc-if>
+<sc-if value="{{ isGS }}" hint-placeholder-val="{{ false }}">
+<div class="big">s = <span class="fr"><span>F</span><span>D</span></span> = <span class="fr"><span>{{ FTxt }} N</span><span>{{ DTxt }} N/m</span></span> = <span class="res">{{ ScalcTxt }}</span></div>
+</sc-if>
+<div class="muted" style="font-size: 14px">{{ calcNote }}</div>
+</div>
+</section>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div class="tag" style="color: #0e7490">Aufgaben aus dem Heft · Rechenschema</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Erst selbst rechnen, dann Lösung aufklappen</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="4">
+<div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font: 700 16px 'Space Grotesk', sans-serif">{{ k.title }}</div>
+<div style="font-size: 15px; line-height: 1.45">{{ k.text }}</div>
+<button class="btn" style="align-self: flex-start" onClick="{{ k.toggle }}">{{ k.btn }}</button>
+<sc-if value="{{ k.open }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="step"><b>Gegeben</b><span>{{ k.geg }}</span></div>
+<div class="step"><b>Gesucht</b><span>{{ k.ges }}</span></div>
+<div class="step"><b>Formel</b><span>{{ k.formel }}</span></div>
+<div class="step"><b>Rechnung</b><span>{{ k.rech }}</span></div>
+<div class="step"><b>Antwort</b><span style="font-weight: 600">{{ k.antw }}</span></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.SPRINGS = {
+      weich: { name: 'weich', D: 10, Fmax: 3.5 },
+      mittel: { name: 'mittel', D: 25, Fmax: 6 },
+      hart: { name: 'hart', D: 60, Fmax: 15 }
+    };
+    this.L0 = 0.2; // Ausgangslänge 20 cm
+    this.state = Object.assign({}, this.state || {}, { spring: 'weich', n: 0, g: 9.81, perm: 0, points: [], ges: 'D', open: {} });
+    this.stageRef = (el) => { this.stageEl = el; };
+    this.cvRef = (el) => { this.cv = el; };
+    this.ext = 0; this.vel = 0;
+  }
+  componentDidMount() { this.init(); this.draw(); this._r = () => this.draw(); window.addEventListener('resize', this._r); }
+  componentDidUpdate() { if (!this.stage) this.init(); this.draw(); }
+  componentWillUnmount() { if (this.stage) this.stage.dispose(); this.stage = null; window.removeEventListener('resize', this._r); }
+
+  F(n, g) { return (n ?? this.state.n) * 0.05 * (g ?? this.state.g); }
+  sOf(F, perm) { const sp = this.SPRINGS[this.state.spring]; return perm + F / sp.D; }
+
+  setLoad(n, g) {
+    const st = this.state, sp = this.SPRINGS[st.spring];
+    n = Math.max(0, Math.min(st.spring === 'weich' ? 10 : 20, n)); g = g ?? st.g;
+    const F = this.F(n, g);
+    let perm = st.perm;
+    if (F > sp.Fmax) perm = Math.max(perm, 0.6 * (F - sp.Fmax) / sp.D);
+    const s = this.sOf(F, perm);
+    const pts = st.points.filter((p) => !(p.n === n && p.g === g && p.dmg === (perm > 0)));
+    if (n > 0) pts.push({ n, g, F, s, dmg: perm > 0 });
+    pts.sort((a, b) => a.F - b.F || a.s - b.s);
+    this.setState({ n, g, perm, points: pts });
+  }
+
+  init() {
+    if (this.stage || !this.stageEl || !window.PhysLab || !window.THREE) return;
+    const P = window.PhysLab, T = window.THREE;
+    // 1 Welt-Einheit = 10 cm
+    const st = P.createStage(this.stageEl, { bg: '#e0f2f1', yaw: 0.55, pitch: 0.12, dist: 19, target: new T.Vector3(0, 6.2, 0), fogNear: 40, fogFar: 90, shadowSize: 10 });
+    this.stage = st;
+    const sc = st.scene;
+    const floor = new T.Mesh(new T.CircleGeometry(30, 48), P.mat('#cbd5e1', { rough: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor);
+    const base = P.box(5, 0.3, 2.4, '#334155', { metal: 0.3 }); base.position.set(-0.5, 0.15, 0); sc.add(base);
+    const post = P.box(0.3, 11.6, 0.3, '#64748b', { metal: 0.5, rough: 0.4 }); post.position.set(-2.6, 6.1, 0); sc.add(post);
+    const beam = P.box(3.4, 0.3, 0.3, '#64748b', { metal: 0.5, rough: 0.4 }); beam.position.set(-1.0, 11.75, 0); sc.add(beam);
+    this.top = 11.6;
+    const clamp = P.box(0.4, 0.3, 0.4, '#1e293b'); clamp.position.set(0, this.top, 0); sc.add(clamp);
+    // Lineal (cm), 0 bei Unterkante der ungedehnten Feder
+    const zeroY = this.top - this.L0 * 10;
+    this.zeroY = zeroY;
+    const ruler = P.box(0.7, 7.4, 0.08, '#fef9c3', { rough: 0.7 }); ruler.position.set(1.3, zeroY - 3.4, -0.3); sc.add(ruler);
+    for (let cm = 0; cm <= 70; cm += 1) {
+      const y = zeroY - cm / 10;
+      const long = cm % 10 === 0, mid = cm % 5 === 0;
+      const tk = new T.Mesh(new T.PlaneGeometry(long ? 0.4 : mid ? 0.28 : 0.15, 0.015), new T.MeshBasicMaterial({ color: '#0f172a' }));
+      tk.position.set(1.3 - 0.35 + (long ? 0.2 : mid ? 0.14 : 0.075), y, -0.255); sc.add(tk);
+      if (long) { const lb = P.label(cm + ' cm', { height: 0.26, bg: null }); lb.position.set(1.42, y, -0.2); sc.add(lb); }
+    }
+    // Feder
+    const pts = []; const turns = 16;
+    for (let i = 0; i <= turns * 24; i++) { const u = i / (turns * 24); const a = u * turns * Math.PI * 2; pts.push(new T.Vector3(Math.cos(a) * 0.32, -u, Math.sin(a) * 0.32)); }
+    this.spring = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), turns * 24, 0.05, 8, false), P.mat('#0e7490', { metal: 0.6, rough: 0.3 }));
+    this.spring.castShadow = true; this.spring.position.set(0, this.top - 0.15, 0); sc.add(this.spring);
+    // Zeiger + Hänger
+    this.hanger = new T.Group(); sc.add(this.hanger);
+    const ptr = P.box(1.1, 0.04, 0.04, '#dc2626'); ptr.position.set(0.6, 0, 0); this.hanger.add(ptr);
+    const rod = P.cyl(0.04, 0.04, 0.5, '#475569', { metal: 0.8 }); rod.position.y = -0.25; this.hanger.add(rod);
+    this.discs = [];
+    for (let i = 0; i < 20; i++) {
+      const d = P.cyl(0.42, 0.42, 0.11, i % 2 ? '#a16207' : '#ca8a04', { metal: 0.7, rough: 0.35 });
+      d.position.y = -0.56 - i * 0.12; this.hanger.add(d); this.discs.push(d);
+    }
+    this.arrow = P.arrow('#ea580c', 0.06); sc.add(this.arrow);
+    this.fLab = P.label('F', { height: 0.42, color: '#c2410c' }); sc.add(this.fLab);
+    st.onFrame((dt) => this.tick(dt));
+  }
+  tick(dt) {
+    const T = window.THREE, P = window.PhysLab;
+    const st = this.state;
+    const F = this.F();
+    const target = this.sOf(F, st.perm) * 10; // in Welt-Einheiten
+    this.vel += (80 * (target - this.ext) - 10 * this.vel) * dt;
+    this.ext += this.vel * dt;
+    const len = this.L0 * 10 - 0.15 + this.ext;
+    this.spring.scale.set(1, len, 1);
+    const endY = this.top - 0.15 - len;
+    this.hanger.position.set(0, endY, 0);
+    this.discs.forEach((d, i) => { d.visible = i < st.n; });
+    const al = Math.min(3, F * 0.35);
+    this.arrow.visible = F > 0;
+    this.arrow.userData.set(new T.Vector3(-1.0, endY - 0.4, 0), new T.Vector3(0, -1, 0), al);
+    this.fLab.visible = F > 0;
+    this.fLab.position.set(-1.9, endY - 0.4 - al / 2, 0);
+    this.fLab.userData.setText('F = ' + P.fmt(F, 2) + ' N');
+  }
+  draw() {
+    const P = window.PhysLab; if (!P || !this.cv) return;
+    const st = this.state, sp = this.SPRINGS[st.spring];
+    const good = st.points.filter((p) => !p.dmg), bad = st.points.filter((p) => p.dmg);
+    const smax = Math.max(0.1, ...st.points.map((p) => p.s), 20 * 0.05 * 9.81 / sp.D * 0.5);
+    const Fmax = Math.max(1, ...st.points.map((p) => p.F));
+    let Dfit = null;
+    if (good.length >= 1) { let a = 0, b = 0; good.forEach((p) => { a += p.F * p.s; b += p.s * p.s; }); Dfit = a / b; }
+    P.plot(this.cv, {
+      xmin: 0, xmax: Math.min(smax * 1.15, 1.5), ymin: 0, ymax: Fmax * 1.15, xlabel: 's in m', ylabel: 'F in N',
+      series: [
+        Dfit && good.length >= 2 ? { pts: [[0, 0], [2, 2 * Dfit]], color: '#0e7490', width: 2, dash: [6, 5] } : null,
+        { pts: good.map((p) => [p.s, p.F]), color: '#0e7490', points: true, r: 5.5 },
+        { pts: bad.map((p) => [p.s, p.F]), color: '#dc2626', points: true, r: 5.5 }
+      ].filter(Boolean),
+      extra: (ctx, X, Y) => {
+        if (!(Dfit && good.length >= 2)) return;
+        const s1 = Math.min(...good.map((p) => p.s)), s2 = Math.max(...good.map((p) => p.s));
+        if (s2 - s1 < 1e-6) return;
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.fillStyle = 'rgba(14,116,144,0.10)';
+        ctx.beginPath(); ctx.moveTo(X(s1), Y(s1 * Dfit)); ctx.lineTo(X(s2), Y(s1 * Dfit)); ctx.lineTo(X(s2), Y(s2 * Dfit)); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('Δs = ' + P.fmt(s2 - s1, 3) + ' m', X((s1 + s2) / 2), Y(s1 * Dfit) + 4);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('ΔF = ' + P.fmt((s2 - s1) * Dfit, 2) + ' N', X(s2) + 6, Y((s1 + s2) / 2 * Dfit));
+      }
+    });
+    this._Dfit = Dfit;
+  }
+  renderVals() {
+    const P = window.PhysLab || { fmt: (x) => String(x) };
+    const f = P.fmt, st = this.state, sp = this.SPRINGS[st.spring];
+    const F = this.F(), s = this.sOf(F, st.perm);
+    const sel = (k, v) => (k === v ? 'on' : '');
+    const springs = Object.keys(this.SPRINGS).map((id) => ({ name: this.SPRINGS[id].name, sub: 'D = ' + this.SPRINGS[id].D + ' N/m', cls: sel(st.spring, id), pick: () => this.setState({ spring: id, n: 0, perm: 0, points: [] }) }));
+    const good = st.points.filter((p) => !p.dmg);
+    let fitTxt = 'Häng mindestens zwei verschiedene Lasten an, dann erscheint die Ausgleichsgerade.';
+    if (good.length >= 2) { let a = 0, b = 0; good.forEach((p) => { a += p.F * p.s; b += p.s * p.s; }); fitTxt = 'Ausgleichsgerade durch den Ursprung: Steigung D = ΔF : Δs ≈ ' + f(a / b, 1) + ' N/m'; }
+    const rows = st.points.map((p, i) => ({ nr: i + 1, m: f(p.n * 50, 0), F: f(p.F, 3), scm: f(p.s * 100, 1), sm: f(p.s, 3), D: f(p.F / p.s, 1), color: p.dmg ? '#b91c1c' : '#0f172a' }));
+    const open = st.open;
+    const mk = (id, o) => Object.assign(o, { open: !!open[id], btn: open[id] ? 'Lösung zuklappen' : 'Lösung zeigen', toggle: () => this.setState({ open: Object.assign({}, open, { [id]: !open[id] }) }) });
+    const tasks = [
+      mk('f1', { title: 'Dehnung gesucht', text: 'Eine Feder hat die Federkonstante D = 2,0 N/m. Wie weit wird sie von F = 4,0 N gedehnt?', geg: 'D = 2,0 N/m; F = 4,0 N', ges: 'Längenänderung s', formel: 'F = D · s  →  umgestellt: s = F : D', rech: 's = 4,0 N : 2,0 N/m = 2 m', antw: 'Die Feder wird um 2 m gedehnt.' }),
+      mk('f2', { title: 'Federkonstante gesucht (Stauchung)', text: 'Eine Feder ist 40 cm lang. Mit F = 450 N wird sie auf 25 cm zusammengedrückt. Wie groß ist D?', geg: 'Ausgangslänge 40 cm; Länge mit Last 25 cm; F = 450 N', ges: 'Federkonstante D', formel: 'D = F : s, mit s = 40 cm − 25 cm', rech: 's = 15 cm = 0,15 m;  D = 450 N : 0,15 m = 3 000 N/m', antw: 'Die Federkonstante beträgt 3 000 N/m.' }),
+      mk('f3', { title: 'Dehnung gesucht (harte Feder)', text: 'Dieselbe Feder (D = 3 000 N/m) wird mit F = 1 300 N belastet. Um wie viel ändert sich ihre Länge?', geg: 'D = 3 000 N/m; F = 1 300 N', ges: 'Längenänderung s', formel: 's = F : D', rech: 's = 1 300 N : 3 000 N/m ≈ 0,433 m = 43,3 cm', antw: 'Die Länge ändert sich um etwa 43,3 cm.' }),
+      mk('f4', { title: 'Zusatz: Kraft gesucht', text: 'Eine Feder mit D = 25 N/m wird um 12 cm gedehnt. Welche Kraft wirkt?', geg: 'D = 25 N/m; s = 12 cm', ges: 'Kraft F', formel: 'F = D · s', rech: 's = 12 cm = 0,12 m;  F = 25 N/m · 0,12 m = 3 N', antw: 'Es wirkt eine Kraft von 3 N.' })
+    ];
+    const sM = s;
+    let DcalcTxt = st.n === 0 ? 'noch keine Last' : f(F / sM, 1) + ' N/m';
+    let calcNote = st.perm > 0 ? 'Achtung: Die Feder ist überdehnt. F : s passt nicht mehr zur Federkonstante, die Rechnung gilt nur im elastischen Bereich.' : 'm · N/m = N  und  N : (N/m) = m. Die Einheiten zeigen, ob die Umformung stimmt.';
+    return {
+      stageRef: this.stageRef, cvRef: this.cvRef,
+      nTxt: st.n, massTxt: f(st.n * 50, 0), FTxt: f(F, 3), sCmTxt: f(s * 100, 1), sMTxt: f(s, 3),
+      damaged: st.perm > 0, springs, springName: sp.name, DTxt: f(sp.D, 0), L0Txt: f(this.L0 * 100, 0), limitTxt: f(this.SPRINGS.weich.Fmax, 1),
+      plus: () => this.setLoad(st.n + 1), minus: () => this.setLoad(st.n - 1),
+      erdeCls: sel(st.g, 9.81), mondCls: sel(st.g, 1.62),
+      setErde: () => this.setLoad(st.n, 9.81), setMond: () => this.setLoad(st.n, 1.62),
+      newSpring: () => this.setState({ n: 0, perm: 0, points: [] }),
+      fitTxt, rows,
+      FcalcTxt: f(sp.D * sM, 3), DcalcTxt, ScalcTxt: f(F / sp.D, 3) + ' m = ' + f(F / sp.D * 100, 1) + ' cm', calcNote,
+      cF: sel(st.ges, 'F'), cD: sel(st.ges, 'D'), cS: sel(st.ges, 's'),
+      gF: () => this.setState({ ges: 'F' }), gD: () => this.setState({ ges: 'D' }), gS: () => this.setState({ ges: 's' }),
+      isGF: st.ges === 'F', isGD: st.ges === 'D', isGS: st.ges === 's',
+      tasks
+    };
+  }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bewegung – Geschwindigkeit und Beschleunigung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+
+<script src="assets/three.min.js"></script>
+<script src="assets/physlab.js"></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px 28px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<nav aria-label="Szenen" style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← Übersicht</a><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="kraftgesetz.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">2. Kraftgesetz →</a></div></nav>
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag">Physik Klasse 9 · Szene 1 von 5</div>
+<h1 style="margin: 0; font: 700 34px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Bewegung: Geschwindigkeit, Beschleunigung, s-t- und v-t-Diagramm</h1>
+<p class="muted" style="margin: 0; font-size: 16px; max-width: 860px">Stell Startgeschwindigkeit und Beschleunigung ein, lass das Auto fahren und beobachte, wie die Diagramme entstehen. Die Szene kannst du mit der Maus drehen und mit dem Mausrad zoomen.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<div class="card" style="flex: 999 1 620px; min-width: 0; overflow: hidden; position: relative">
+<div ref="{{ stageRef }}" style="width: 100%; height: 420px; background: #e8eef6"></div>
+<div style="position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none">
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">t = {{ tTxt }} s</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #1d4ed8">s = {{ sTxt }} m</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #c2410c">v = {{ vTxt }} m/s</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #6d28d9">a = {{ aTxt }} m/s²</div>
+</div>
+<div style="position: absolute; left: 14px; bottom: 12px; background: rgba(255,255,255,0.94); border-radius: 10px; padding: 6px 10px; font-size: 13px; color: #334155; pointer-events: none">Weiße Scheiben = Position nach jeder Sekunde (Stroboskop). Gleiche Abstände = gleichförmige Bewegung.</div>
+</div>
+
+<div class="card" style="flex: 1 1 320px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 8px">
+<button class="btn {{ modeFreiCls }}" style="flex: 1" onClick="{{ setFrei }}">Freies Fahren</button>
+<button class="btn {{ modeDetCls }}" style="flex: 1" onClick="{{ setDet }}">Diagramm-Detektiv</button>
+</div>
+<sc-if value="{{ isDet }}" hint-placeholder-val="{{ false }}">
+<div class="hint" style="border-color: #fdba74; background: #fff7ed">Im s-t-Diagramm ist eine <b style="color: #c2410c">gestrichelte Ziel-Kurve</b> vorgegeben. Stell v₀ und a so ein, dass dein Auto genau diese Kurve fährt. Dann „Prüfen“.<br><span style="font-weight: 600">{{ detMsg }}</span></div>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Startgeschwindigkeit v₀<span class="val" style="color: #c2410c">{{ v0Txt }} m/s</span></span>
+<input type="range" min="-5" max="10" step="0.5" value="{{ v0 }}" onChange="{{ onV0 }}">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Beschleunigung a<span class="val" style="color: #6d28d9">{{ aSetTxt }} m/s²</span></span>
+<input type="range" min="-2" max="2" step="0.1" value="{{ a }}" onChange="{{ onA }}">
+</label>
+<div style="display: flex; gap: 8px">
+<button class="btn pri" style="flex: 1" onClick="{{ toggleRun }}">{{ runLabel }}</button>
+<button class="btn" onClick="{{ reset }}">Zurück auf t = 0</button>
+</div>
+<sc-if value="{{ isFrei }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Beispiele</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ presets }}" as="p" hint-placeholder-count="5">
+<button class="btn" style="min-height: 40px; padding: 0 12px; font-size: 13px" onClick="{{ p.pick }}">{{ p.name }}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isDet }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px">
+<button class="btn pri" style="flex: 1; background: #c2410c; border-color: #c2410c" onClick="{{ check }}">Prüfen</button>
+<button class="btn" onClick="{{ newTarget }}">Neue Kurve</button>
+</div>
+</sc-if>
+<div class="hint"><b>Was du im Diagramm siehst:</b><br>s-t: {{ descST }}<br>v-t: {{ descVT }}</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px">
+<div class="card" style="padding: 18px 18px 10px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<h2 style="margin: 0; font: 700 19px 'Space Grotesk', sans-serif">s-t-Diagramm <span class="muted" style="font: 500 14px Inter">Steigung = Geschwindigkeit</span></h2>
+<label style="display: flex; gap: 6px; align-items: center; font-size: 14px; min-height: 44px"><input type="checkbox" checked="{{ showTan }}" onChange="{{ toggleTan }}" style="width: 20px; height: 20px; accent-color: #c2410c"> Tangente bei t₁</label>
+</div>
+<canvas ref="{{ cvSRef }}" style="width: 100%; height: 260px; display: block" role="img" aria-label="s-t-Diagramm der Bewegung"></canvas>
+</div>
+<div class="card" style="padding: 18px 18px 10px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; min-height: 44px">
+<h2 style="margin: 0; font: 700 19px 'Space Grotesk', sans-serif">v-t-Diagramm <span class="muted" style="font: 500 14px Inter">Steigung = Beschleunigung</span></h2>
+</div>
+<canvas ref="{{ cvVRef }}" style="width: 100%; height: 260px; display: block" role="img" aria-label="v-t-Diagramm der Bewegung"></canvas>
+</div>
+</div>
+
+<div class="card" style="padding: 18px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Messpunkt t₁ (Steigungsdreieck)<span class="val">{{ t1Txt }} s</span></span>
+<input type="range" min="0" max="7.5" step="0.5" value="{{ t1 }}" onChange="{{ onT1 }}">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Messpunkt t₂<span class="val">{{ t2Txt }} s</span></span>
+<input type="range" min="0.5" max="8" step="0.5" value="{{ t2 }}" onChange="{{ onT2 }}">
+</label>
+<div class="muted" style="font-size: 14px; line-height: 1.45; align-self: center">Die Rechnungen unten benutzen genau diese zwei Messpunkte. Die <b style="color: #1d4ed8">Sekante</b> (Gerade durch beide Punkte) gibt die Durchschnittsgeschwindigkeit v_D, die <b style="color: #c2410c">Tangente</b> die Momentangeschwindigkeit v_M.</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px">
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="tag">Formel 1 · Geschwindigkeit</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Was ist gesucht? Tippe die passende Umformung an.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip {{ cV }}" onClick="{{ gV }}">v = <span class="fr"><span>s</span><span>t</span></span></button>
+<button class="chip {{ cS }}" onClick="{{ gS }}">s = v · t</button>
+<button class="chip {{ cT }}" onClick="{{ gT }}">t = <span class="fr"><span>s</span><span>v</span></span></button>
+</div>
+<div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<div class="muted" style="font-size: 13px; font-weight: 600">Eingesetzt mit deinen Messpunkten (s₁ = {{ s1Txt }} m bei t₁, s₂ = {{ s2Txt }} m bei t₂)</div>
+<sc-if value="{{ isGV }}" hint-placeholder-val="{{ true }}">
+<div class="big">v = <span class="fr"><span>Δs</span><span>Δt</span></span> = <span class="fr"><span>s₂ − s₁</span><span>t₂ − t₁</span></span> = <span class="fr"><span>{{ s2Txt }} m − {{ s1Txt }} m</span><span>{{ t2Txt }} s − {{ t1Txt }} s</span></span> = <span class="fr"><span>{{ dsTxt }} m</span><span>{{ dtTxt }} s</span></span> = <span class="res">{{ vDTxt }} m/s</span></div>
+<div class="muted" style="font-size: 14px">In km/h: {{ vDTxt }} m/s · 3,6 = {{ vKmhTxt }} km/h</div>
+</sc-if>
+<sc-if value="{{ isGS }}" hint-placeholder-val="{{ false }}">
+<div class="big">Δs = v · Δt = {{ vDTxt }} <span style="font-size: 17px">m/s</span> · {{ dtTxt }} s = <span class="res">{{ dsTxt }} m</span></div>
+<div class="muted" style="font-size: 14px">Die Einheit s kürzt sich weg: m/s · s = m.</div>
+</sc-if>
+<sc-if value="{{ isGT }}" hint-placeholder-val="{{ false }}">
+<div class="big">Δt = <span class="fr"><span>Δs</span><span>v</span></span> = <span class="fr"><span>{{ dsTxt }} m</span><span>{{ vDTxt }} m/s</span></span> = <span class="res">{{ dtFromTxt }}</span></div>
+<div class="muted" style="font-size: 14px">Durch eine Geschwindigkeit teilen heißt: m : (m/s) = s.</div>
+</sc-if>
+</div>
+<div class="hint">Momentangeschwindigkeit bei t₁ (Steigung der Tangente): <b style="color: #c2410c">v_M = {{ vMTxt }} m/s</b>. {{ vCompare }}</div>
+</section>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="tag" style="color: #6d28d9">Formel 2 · Beschleunigung</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Beschleunigung aus dem v-t-Diagramm</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip {{ cA }}" onClick="{{ gA }}">a = <span class="fr"><span>Δv</span><span>Δt</span></span></button>
+<button class="chip {{ cDV }}" onClick="{{ gDV }}">Δv = a · Δt</button>
+<button class="chip {{ cDT }}" onClick="{{ gDT }}">Δt = <span class="fr"><span>Δv</span><span>a</span></span></button>
+</div>
+<div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<div class="muted" style="font-size: 13px; font-weight: 600">Eingesetzt: v₁ = {{ v1Txt }} m/s bei t₁, v₂ = {{ v2Txt }} m/s bei t₂</div>
+<sc-if value="{{ isGA }}" hint-placeholder-val="{{ true }}">
+<div class="big">a = <span class="fr"><span>v₂ − v₁</span><span>t₂ − t₁</span></span> = <span class="fr"><span>{{ v2Txt }} m/s − {{ v1Txt }} m/s</span><span>{{ t2Txt }} s − {{ t1Txt }} s</span></span> = <span class="fr"><span>{{ dvTxt }} m/s</span><span>{{ dtTxt }} s</span></span> = <span class="res">{{ aCalcTxt }} m/s²</span></div>
+</sc-if>
+<sc-if value="{{ isGDV }}" hint-placeholder-val="{{ false }}">
+<div class="big">Δv = a · Δt = {{ aCalcTxt }} <span style="font-size: 17px">m/s²</span> · {{ dtTxt }} s = <span class="res">{{ dvTxt }} m/s</span></div>
+</sc-if>
+<sc-if value="{{ isGDT }}" hint-placeholder-val="{{ false }}">
+<div class="big">Δt = <span class="fr"><span>Δv</span><span>a</span></span> = <span class="fr"><span>{{ dvTxt }} m/s</span><span>{{ aCalcTxt }} m/s²</span></span> = <span class="res">{{ dtFromATxt }}</span></div>
+</sc-if>
+</div>
+<div class="hint">Einheit: (m/s) : s = m/s². {{ aMeaning }}</div>
+</section>
+</div>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div class="tag">Aufgaben aus dem Heft · Rechenschema</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Erst selbst rechnen, dann Lösung aufklappen</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="4">
+<div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font: 700 16px 'Space Grotesk', sans-serif">{{ k.title }}</div>
+<div style="font-size: 15px; line-height: 1.45">{{ k.text }}</div>
+<button class="btn" style="align-self: flex-start" onClick="{{ k.toggle }}">{{ k.btn }}</button>
+<sc-if value="{{ k.open }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="step"><b>Gegeben</b><span>{{ k.geg }}</span></div>
+<div class="step"><b>Gesucht</b><span>{{ k.ges }}</span></div>
+<div class="step"><b>Formel</b><span>{{ k.formel }}</span></div>
+<div class="step"><b>Rechnung</b><span>{{ k.rech }}</span></div>
+<div class="step"><b>Antwort</b><span style="font-weight: 600">{{ k.antw }}</span></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = Object.assign({}, this.state || {}, {
+      v0: 2, a: 0, t: 0, running: false, t1: 2, t2: 5, showTan: true,
+      gesV: 'v', gesA: 'a', mode: 'frei', target: null, detMsg: '', open: {}
+    });
+    this.TMAX = 8;
+    this.stageRef = (el) => { this.stageEl = el; };
+    this.cvSRef = (el) => { this.cvS = el; };
+    this.cvVRef = (el) => { this.cvV = el; };
+    this.targets = [
+      { v0: 4, a: 0 }, { v0: 0, a: 1.5 }, { v0: 9, a: -1.5 }, { v0: -3, a: 0 },
+      { v0: 2, a: 1 }, { v0: 8, a: -2 }, { v0: 6, a: -0.5 }, { v0: -2, a: 1.2 }
+    ];
+  }
+  s(t, v0, a) { const st = this.state; v0 = v0 ?? st.v0; a = a ?? st.a; return v0 * t + 0.5 * a * t * t; }
+  v(t, v0, a) { const st = this.state; v0 = v0 ?? st.v0; a = a ?? st.a; return v0 + a * t; }
+
+  componentDidMount() { this.init(); this.drawPlots(); this._onResize = () => this.drawPlots(); window.addEventListener('resize', this._onResize); }
+  componentDidUpdate() { if (!this.stage) this.init(); this.drawPlots(); }
+  componentWillUnmount() { if (this.stage) this.stage.dispose(); this.stage = null; window.removeEventListener('resize', this._onResize); }
+
+  init() {
+    if (this.stage || !this.stageEl || !window.PhysLab || !window.THREE) return;
+    const P = window.PhysLab, T = window.THREE;
+    const st = P.createStage(this.stageEl, { bg: '#dfe8f3', yaw: 0.42, pitch: 0.3, dist: 30, fogNear: 70, fogFar: 190, shadowSize: 25 });
+    this.stage = st;
+    const sc = st.scene;
+    // Boden + Straße
+    const grass = new T.Mesh(new T.PlaneGeometry(600, 200), P.mat('#cfe3c2', { rough: 1 }));
+    grass.rotation.x = -Math.PI / 2; grass.position.y = -0.02; grass.receiveShadow = true; sc.add(grass);
+    const road = new T.Mesh(new T.PlaneGeometry(320, 8), P.mat('#5b6472', { rough: 0.9 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(20, 0, 0); road.receiveShadow = true; sc.add(road);
+    for (let x = -140; x <= 180; x += 4) {
+      const d = new T.Mesh(new T.PlaneGeometry(2, 0.18), P.mat('#f8fafc'));
+      d.rotation.x = -Math.PI / 2; d.position.set(x + 1, 0.01, 0); sc.add(d);
+    }
+    for (let x = -120; x <= 160; x += 10) {
+      const post = P.box(0.15, x === 0 ? 2.2 : 1.2, 0.15, x === 0 ? '#c2410c' : '#f8fafc');
+      post.position.set(x, (x === 0 ? 2.2 : 1.2) / 2, -4.6); sc.add(post);
+      const lab = P.label(x + ' m', { height: 0.9, color: x === 0 ? '#c2410c' : '#0f172a' });
+      lab.position.set(x, (x === 0 ? 2.9 : 1.9), -4.6); sc.add(lab);
+      const tick = new T.Mesh(new T.PlaneGeometry(0.12, 8), P.mat('#e2e8f0'));
+      tick.rotation.x = -Math.PI / 2; tick.position.set(x, 0.012, 0); sc.add(tick);
+    }
+    // Auto
+    const car = new T.Group();
+    const body = P.box(4.2, 1.0, 2.0, '#1d4ed8', { rough: 0.35, metal: 0.2 }); body.position.y = 0.85; car.add(body);
+    const cab = P.box(2.2, 0.85, 1.8, '#dbeafe', { rough: 0.2, metal: 0.1 }); cab.position.set(-0.2, 1.75, 0); car.add(cab);
+    this.wheels = [];
+    [[1.35, 1.05], [1.35, -1.05], [-1.35, 1.05], [-1.35, -1.05]].forEach(([x, z]) => {
+      const w = P.cyl(0.45, 0.45, 0.35, '#111827', { rough: 0.8 }); w.rotation.x = Math.PI / 2; w.position.set(x, 0.45, z);
+      const hub = P.cyl(0.2, 0.2, 0.37, '#cbd5e1', { metal: 0.6, rough: 0.3 }); hub.rotation.x = Math.PI / 2; hub.position.set(x, 0.45, z);
+      car.add(w); car.add(hub); this.wheels.push(w);
+    });
+    sc.add(car); this.car = car;
+    this.vArrow = P.arrow('#ea580c', 0.09); sc.add(this.vArrow);
+    this.aArrow = P.arrow('#7c3aed', 0.07); sc.add(this.aArrow);
+    this.vLab = P.label('v', { height: 0.8, color: '#c2410c' }); sc.add(this.vLab);
+    this.aLab = P.label('a', { height: 0.8, color: '#6d28d9' }); sc.add(this.aLab);
+    // Stroboskop-Scheiben
+    this.ghosts = [];
+    for (let k = 0; k <= 8; k++) {
+      const g = P.cyl(0.55, 0.55, 0.06, '#ffffff', { rough: 0.4 });
+      g.position.set(0, 0.04, 2.6); sc.add(g);
+      const gl = P.label(k + ' s', { height: 0.6 }); gl.position.set(0, 0.9, 2.6); sc.add(gl);
+      this.ghosts.push([g, gl]);
+    }
+    st.setFollow(() => new T.Vector3(this.car.position.x, 1, 0));
+    st.onFrame((dt) => this.tick(dt));
+  }
+
+  tick(dt) {
+    const T = window.THREE;
+    const st = this.state;
+    if (st.running) {
+      const t = Math.min(this.TMAX, st.t + dt);
+      this.setState({ t, running: t < this.TMAX });
+    }
+    const t = this.state.t;
+    const x = this.s(t), v = this.v(t);
+    this.car.position.x = x;
+    this.wheels.forEach((w) => { w.rotation.y = -x / 0.45; });
+    const dir = new T.Vector3(v >= 0 ? 1 : -1, 0, 0);
+    this.vArrow.userData.set(new T.Vector3(x + (v >= 0 ? 2.1 : -2.1), 1.3, 0), dir, Math.abs(v) * 0.5);
+    this.vLab.position.set(x + (v >= 0 ? 1 : -1) * (2.4 + Math.abs(v) * 0.25), 2.1, 0);
+    this.vLab.userData.setText('v = ' + window.PhysLab.fmt(v, 1) + ' m/s');
+    const a = this.state.a;
+    this.aArrow.userData.set(new T.Vector3(x, 3.0, 0), new T.Vector3(a >= 0 ? 1 : -1, 0, 0), Math.abs(a) * 1.5);
+    this.aLab.visible = Math.abs(a) > 0.001;
+    this.aLab.position.set(x + (a >= 0 ? 1 : -1) * (Math.abs(a) * 1.5 + 1.6), 3.0, 0);
+    this.aLab.userData.setText('a = ' + window.PhysLab.fmt(a, 1) + ' m/s²');
+    this.ghosts.forEach(([g, gl], k) => {
+      const vis = k <= t + 1e-6;
+      g.visible = vis; gl.visible = vis;
+      const gx = this.s(k);
+      g.position.x = gx; gl.position.x = gx;
+    });
+  }
+
+  range(fnArr) {
+    let lo = 0, hi = 0;
+    fnArr.forEach((f) => { for (let i = 0; i <= 80; i++) { const y = f(i / 80 * this.TMAX); lo = Math.min(lo, y); hi = Math.max(hi, y); } });
+    const pad = Math.max(0.5, (hi - lo) * 0.08);
+    return [lo - (lo < 0 ? pad : 0), hi + pad];
+  }
+
+  drawPlots() {
+    const P = window.PhysLab; if (!P) return;
+    const st = this.state, TM = this.TMAX;
+    const det = st.mode === 'det' && st.target;
+    const tg = st.target || { v0: 0, a: 0 };
+    const sF = (t) => this.s(t), vF = (t) => this.v(t);
+    const sT = (t) => this.s(t, tg.v0, tg.a), vT = (t) => this.v(t, tg.v0, tg.a);
+    const curve = (f, t1) => { const p = []; const n = Math.max(2, Math.ceil(t1 / TM * 120)); for (let i = 0; i <= n; i++) { const t = i / n * t1; p.push([t, f(t)]); } return p; };
+    const t1 = st.t1, t2 = st.t2, tNow = st.t;
+    const showTri = tNow >= t2 - 1e-6;
+    const [sl, sh] = this.range(det ? [sF, sT] : [sF]);
+    P.plot(this.cvS, {
+      xmin: 0, xmax: TM, ymin: sl, ymax: sh, xlabel: 't in s', ylabel: 's in m',
+      series: [
+        det ? { pts: curve(sT, TM), color: '#c2410c', dash: [7, 6], width: 2.5 } : null,
+        { pts: curve(sF, Math.max(tNow, 0.0001)), color: '#1d4ed8', width: 3 }
+      ].filter(Boolean),
+      extra: (ctx, X, Y) => {
+        const s1 = sF(t1), s2 = sF(t2);
+        ctx.globalAlpha = showTri ? 1 : 0.35;
+        // Sekante
+        ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+        const m = (s2 - s1) / (t2 - t1);
+        ctx.beginPath(); ctx.moveTo(X(t1 - 0.8), Y(s1 - 0.8 * m)); ctx.lineTo(X(t2 + 0.8), Y(s2 + 0.8 * m)); ctx.stroke();
+        ctx.setLineDash([]);
+        // Dreieck
+        ctx.fillStyle = 'rgba(37,99,235,0.10)'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(X(t1), Y(s1)); ctx.lineTo(X(t2), Y(s1)); ctx.lineTo(X(t2), Y(s2)); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e3a8a'; ctx.font = '600 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = s2 >= s1 ? 'top' : 'bottom';
+        ctx.fillText('Δt = ' + P.fmt(t2 - t1, 2) + ' s', X((t1 + t2) / 2), Y(s1) + (s2 >= s1 ? 5 : -5));
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('Δs = ' + P.fmt(s2 - s1, 2) + ' m', X(t2) + 6, Y((s1 + s2) / 2));
+        [[t1, s1], [t2, s2]].forEach(([tt, ss]) => { ctx.beginPath(); ctx.arc(X(tt), Y(ss), 5, 0, 7); ctx.fill(); });
+        if (st.showTan) {
+          const k = vF(t1);
+          ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(X(t1 - 1.5), Y(s1 - 1.5 * k)); ctx.lineTo(X(t1 + 1.5), Y(s1 + 1.5 * k)); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        // aktueller Punkt
+        ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(X(tNow), Y(sF(tNow)), 6, 0, 7); ctx.fill();
+      }
+    });
+    const [vl, vh] = this.range(det ? [vF, vT] : [vF]);
+    P.plot(this.cvV, {
+      xmin: 0, xmax: TM, ymin: Math.min(vl, -0.5), ymax: Math.max(vh, 1), xlabel: 't in s', ylabel: 'v in m/s',
+      series: [{ pts: curve(vF, Math.max(tNow, 0.0001)), color: '#c2410c', width: 3 }],
+      extra: (ctx, X, Y) => {
+        const v1 = vF(t1), v2 = vF(t2);
+        ctx.globalAlpha = showTri ? 1 : 0.35;
+        ctx.fillStyle = 'rgba(124,58,237,0.12)'; ctx.strokeStyle = '#6d28d9'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(X(t1), Y(v1)); ctx.lineTo(X(t2), Y(v1)); ctx.lineTo(X(t2), Y(v2)); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#6d28d9'; ctx.font = '600 13px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        if (Math.abs(v2 - v1) > 1e-6) ctx.fillText('Δv = ' + P.fmt(v2 - v1, 2) + ' m/s', X(t2) + 6, Y((v1 + v2) / 2));
+        ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.fillText('Δt = ' + P.fmt(t2 - t1, 2) + ' s', X((t1 + t2) / 2), Y(Math.min(v1, v2)) - 4);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#c2410c'; ctx.beginPath(); ctx.arc(X(tNow), Y(vF(tNow)), 6, 0, 7); ctx.fill();
+      }
+    });
+  }
+
+  setParam(p) { this.setState(Object.assign({ t: 0, running: false, detMsg: '' }, p)); }
+
+  describe(v0, a) {
+    if (Math.abs(a) < 1e-9) {
+      if (Math.abs(v0) < 1e-9) return ['waagerechte Linie → Stillstand, v = 0.', 'Linie liegt auf der t-Achse → v = 0, a = 0.'];
+      if (v0 > 0) return ['gerade, steigende Linie → gleichförmig vorwärts, v > 0 und konstant.', 'waagerechte Linie → v konstant, a = 0.'];
+      return ['gerade, fallende Linie → gleichförmig rückwärts, v < 0.', 'waagerechte Linie unter der t-Achse → rückwärts, a = 0.'];
+    }
+    if (a > 0) return ['linksgekrümmte Kurve (wie ∪) → a > 0.', 'steigende Linie → a > 0, v nimmt zu.'];
+    return ['rechtsgekrümmte Kurve (wie ∩) → a < 0.', 'fallende Linie → a < 0, v nimmt ab (Verzögerung).' + (v0 > 0 ? ' Wo sie die t-Achse schneidet, dreht das Auto um.' : '')];
+  }
+
+  renderVals() {
+    const P = window.PhysLab || { fmt: (x) => String(x) };
+    const f = P.fmt;
+    const st = this.state;
+    const t1 = st.t1, t2 = st.t2;
+    const s1 = this.s(t1), s2 = this.s(t2), ds = s2 - s1, dt = t2 - t1, vD = ds / dt;
+    const v1 = this.v(t1), v2 = this.v(t2), dv = v2 - v1, aC = dv / dt;
+    const vM = this.v(t1);
+    const [dST, dVT] = this.describe(st.v0, st.a);
+    const sel = (k, v) => (k === v ? 'on' : '');
+    const open = st.open;
+    const mk = (id, o) => Object.assign(o, { open: !!open[id], btn: open[id] ? 'Lösung zuklappen' : 'Lösung zeigen', toggle: () => this.setState({ open: Object.assign({}, open, { [id]: !open[id] }) }) });
+    const tasks = [
+      mk('a1', { title: 'Geschwindigkeit aus zwei Messpunkten', text: 'Ein Wagen ist bei t₁ = 0,1 s an der Stelle s₁ = 0,2 m und bei t₂ = 0,3 s an der Stelle s₂ = 0,6 m. Wie schnell fährt er?', geg: 's₁ = 0,2 m; t₁ = 0,1 s; s₂ = 0,6 m; t₂ = 0,3 s', ges: 'Geschwindigkeit v', formel: 'v = Δs : Δt = (s₂ − s₁) : (t₂ − t₁)', rech: 'v = (0,6 m − 0,2 m) : (0,3 s − 0,1 s) = 0,4 m : 0,2 s = 2 m/s', antw: 'Der Wagen fährt mit 2 m/s (= 7,2 km/h).' }),
+      mk('a2', { title: 'Steigungsdreieck ablesen', text: 'Im s-t-Diagramm liest du am Steigungsdreieck Δs = 2 m und Δt = 4 s ab. Wie groß ist die Geschwindigkeit?', geg: 'Δs = 2 m; Δt = 4 s', ges: 'Geschwindigkeit v', formel: 'v = Δs : Δt', rech: 'v = 2 m : 4 s = 0,5 m/s', antw: 'Die Geschwindigkeit beträgt 0,5 m/s.' }),
+      mk('a3', { title: 'Einheiten umrechnen', text: 'Ein Spielzeugauto fährt 85,7 cm/s. Rechne in m/s und in km/h um.', geg: 'v = 85,7 cm/s', ges: 'v in m/s und in km/h', formel: 'cm/s → m/s: durch 100;  m/s → km/h: mal 3,6', rech: '85,7 cm/s : 100 = 0,857 m/s;  0,857 m/s · 3,6 ≈ 3,09 km/h', antw: 'Das Auto fährt 0,857 m/s, also etwa 3,09 km/h.' }),
+      mk('a4', { title: 'Zusatz: Weg umstellen', text: 'Ein Radfahrer fährt gleichförmig mit 5 m/s. Wie weit kommt er in 12 s, und wie lange braucht er für 400 m?', geg: 'v = 5 m/s; t = 12 s bzw. s = 400 m', ges: 'Strecke s; Zeit t', formel: 's = v · t  und  t = s : v', rech: 's = 5 m/s · 12 s = 60 m;  t = 400 m : 5 m/s = 80 s', antw: 'Er schafft 60 m in 12 s und braucht 80 s für 400 m.' })
+    ];
+    let vCompare;
+    if (Math.abs(st.a) < 1e-9) vCompare = 'Gleichförmige Bewegung: v_D = v_M (immer).';
+    else vCompare = 'Ungleichförmige Bewegung: v_D = ' + f(vD, 2) + ' m/s ≠ v_M = ' + f(vM, 2) + ' m/s. Die Sekante ist steiler oder flacher als die Tangente.';
+    let aMeaning = Math.abs(aC) < 1e-9 ? 'a = 0: Die Geschwindigkeit bleibt gleich.' : (aC > 0 ? 'a > 0: v nimmt zu.' : 'a < 0: v nimmt ab (Verzögerung, Bremsen).');
+    const presets = [
+      { name: 'Heft: 2 m/s', v0: 2, a: 0 }, { name: 'Stillstand', v0: 0, a: 0 }, { name: 'Rückwärts', v0: -3, a: 0 },
+      { name: 'Anfahren', v0: 0, a: 2 }, { name: 'Bremsen', v0: 10, a: -1.5 }
+    ].map((p) => Object.assign(p, { pick: () => this.setParam({ v0: p.v0, a: p.a }) }));
+    const isDet = st.mode === 'det';
+    return {
+      stageRef: this.stageRef, cvSRef: this.cvSRef, cvVRef: this.cvVRef,
+      tTxt: P.fmtF ? P.fmtF(st.t, 1) : st.t, sTxt: f(this.s(st.t), 1), vTxt: f(this.v(st.t), 1), aTxt: f(st.a, 1),
+      v0: st.v0, a: st.a, v0Txt: f(st.v0, 1), aSetTxt: f(st.a, 1), t1: t1, t2: t2, t1Txt: f(t1, 1), t2Txt: f(t2, 1),
+      onV0: (e) => this.setParam({ v0: parseFloat(e.target.value) }),
+      onA: (e) => this.setParam({ a: parseFloat(e.target.value) }),
+      onT1: (e) => { const v = parseFloat(e.target.value); this.setState({ t1: v, t2: Math.max(st.t2, v + 0.5) }); },
+      onT2: (e) => { const v = parseFloat(e.target.value); this.setState({ t2: v, t1: Math.min(st.t1, v - 0.5) }); },
+      toggleRun: () => { if (st.t >= this.TMAX) this.setState({ t: 0, running: true }); else this.setState({ running: !st.running }); },
+      runLabel: st.running ? 'Pause' : (st.t > 0 && st.t < this.TMAX ? 'Weiter' : 'Losfahren'),
+      reset: () => this.setState({ t: 0, running: false }),
+      showTan: st.showTan, toggleTan: () => this.setState({ showTan: !st.showTan }),
+      presets,
+      isDet, isFrei: !isDet, modeFreiCls: isDet ? '' : 'on', modeDetCls: isDet ? 'on' : '',
+      setFrei: () => this.setState({ mode: 'frei', target: null, detMsg: '' }),
+      setDet: () => this.setState({ mode: 'det', target: this.targets[Math.floor(Math.random() * this.targets.length)], detMsg: '', v0: 0, a: 0, t: 0, running: false }),
+      newTarget: () => { let tg; do { tg = this.targets[Math.floor(Math.random() * this.targets.length)]; } while (st.target && tg === st.target); this.setState({ target: tg, detMsg: '', t: 0, running: false }); },
+      check: () => {
+        const tg = st.target; if (!tg) return;
+        const dv = st.v0 - tg.v0, da = st.a - tg.a;
+        let msg;
+        if (Math.abs(dv) < 0.26 && Math.abs(da) < 0.06) msg = 'Treffer! Deine Kurve liegt genau auf der Ziel-Kurve: v₀ = ' + f(tg.v0, 1) + ' m/s, a = ' + f(tg.a, 1) + ' m/s².';
+        else {
+          const p = [];
+          if (Math.abs(dv) >= 0.26) p.push(dv > 0 ? 'Am Anfang ist deine Kurve zu steil → v₀ kleiner.' : 'Am Anfang ist deine Kurve zu flach → v₀ größer.');
+          if (Math.abs(da) >= 0.06) p.push(da > 0 ? 'Deine Kurve krümmt sich zu stark nach oben → a kleiner.' : 'Deine Kurve krümmt sich zu stark nach unten → a größer.');
+          msg = 'Noch nicht. ' + p.join(' ');
+        }
+        this.setState({ detMsg: msg, t: 0, running: true });
+      },
+      detMsg: st.detMsg,
+      descST: dST, descVT: dVT,
+      s1Txt: f(s1, 2), s2Txt: f(s2, 2), dsTxt: f(ds, 2), dtTxt: f(dt, 2), vDTxt: f(vD, 2), vKmhTxt: f(vD * 3.6, 2),
+      dtFromTxt: Math.abs(vD) < 1e-9 ? 'nicht lösbar, weil v = 0' : f(ds / vD, 2) + ' s',
+      vMTxt: f(vM, 2), vCompare,
+      v1Txt: f(v1, 2), v2Txt: f(v2, 2), dvTxt: f(dv, 2), aCalcTxt: f(aC, 2),
+      dtFromATxt: Math.abs(aC) < 1e-9 ? 'nicht lösbar, weil a = 0' : f(dv / aC, 2) + ' s',
+      aMeaning,
+      cV: sel(st.gesV, 'v'), cS: sel(st.gesV, 's'), cT: sel(st.gesV, 't'),
+      gV: () => this.setState({ gesV: 'v' }), gS: () => this.setState({ gesV: 's' }), gT: () => this.setState({ gesV: 't' }),
+      isGV: st.gesV === 'v', isGS: st.gesV === 's', isGT: st.gesV === 't',
+      cA: sel(st.gesA, 'a'), cDV: sel(st.gesA, 'dv'), cDT: sel(st.gesA, 'dt'),
+      gA: () => this.setState({ gesA: 'a' }), gDV: () => this.setState({ gesA: 'dv' }), gDT: () => this.setState({ gesA: 'dt' }),
+      isGA: st.gesA === 'a', isGDV: st.gesA === 'dv', isGDT: st.gesA === 'dt',
+      tasks
+    };
+  }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>

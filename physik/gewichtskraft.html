@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gewichtskraft F_G = m · g</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+
+<script src="assets/three.min.js"></script>
+<script src="assets/physlab.js"></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px 28px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<nav aria-label="Szenen" style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← Übersicht</a><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="kraftgesetz.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← 2. Kraftgesetz</a><a href="federkraft.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">4. Federkraft →</a></div></nav>
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag" style="color: #047857">Physik Klasse 9 · Szene 3 von 5</div>
+<h1 style="margin: 0; font: 700 34px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Gewichtskraft: F_G = m · g</h1>
+<p class="muted" style="margin: 0; font-size: 16px; max-width: 860px">Häng einen Klotz an den Federkraftmesser und reise mit ihm von der Erde zum Mond. Die Masse bleibt gleich, aber die Gewichtskraft ändert sich, weil der Ortsfaktor g ein anderer ist.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<div class="card" style="flex: 999 1 620px; min-width: 0; overflow: hidden; position: relative">
+<div ref="{{ stageRef }}" style="width: 100%; height: 460px; background: #e8eef6"></div>
+<div style="position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none">
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">Ort: {{ placeName }}</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">m = {{ mTxt }} kg</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #047857">g = {{ gTxt }} N/kg</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #c2410c">F_G = {{ FGTxt }} N</div>
+</div>
+<div style="position: absolute; left: 14px; bottom: 12px; background: rgba(255,255,255,0.94); border-radius: 10px; padding: 6px 10px; font-size: 13px; color: #334155; pointer-events: none">Messbereich des Kraftmessers: 0 bis {{ rangeTxt }} N (wechselt automatisch)</div>
+</div>
+
+<div class="card" style="flex: 1 1 320px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Ort wählen</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ places }}" as="p" hint-placeholder-count="4">
+<button class="btn {{ p.cls }}" style="min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; line-height: 1.15" onClick="{{ p.pick }}"><span>{{ p.name }}</span><span style="font-weight: 500; font-size: 12px">g = {{ p.gTxt }} N/kg {{ p.extra }}</span></button>
+</sc-for>
+</div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Masse m des Klotzes<span class="val">{{ mTxt }} kg = {{ mgTxt }} g</span></span>
+<input type="range" min="0.05" max="2" step="0.05" value="{{ m }}" onChange="{{ onM }}">
+</label>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="lbl">Gleicher Klotz, verschiedene Orte</span>
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 70px 1fr 74px; gap: 8px; align-items: center; font-size: 13px">
+<span style="font-weight: {{ b.weight }}">{{ b.name }}</span>
+<div style="height: 14px; background: #f1f5f9; border-radius: 7px; overflow: hidden"><div style="height: 100%; width: {{ b.w }}; background: {{ b.color }}; border-radius: 7px"></div></div>
+<span style="font: 600 13px 'Space Grotesk', sans-serif; text-align: right">{{ b.txt }} N</span>
+</div>
+</sc-for>
+<div class="hint"><b>Masse</b> (kg) ist überall gleich: {{ mTxt }} kg.<br><b>Gewichtskraft</b> (N) hängt vom Ort ab.</div>
+</div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px">
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="tag" style="color: #047857">Formel · Gewichtskraft</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Was ist gesucht? Tippe die passende Umformung an.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip {{ cF }}" onClick="{{ gF }}">F_G = m · g</button>
+<button class="chip {{ cM }}" onClick="{{ gM }}">m = <span class="fr"><span>F_G</span><span>g</span></span></button>
+<button class="chip {{ cG }}" onClick="{{ gG }}">g = <span class="fr"><span>F_G</span><span>m</span></span></button>
+</div>
+<div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div class="muted" style="font-size: 13px; font-weight: 600">Eingesetzt mit den Werten aus dem Experiment ({{ placeName }})</div>
+<sc-if value="{{ isGF }}" hint-placeholder-val="{{ true }}">
+<div class="big">F_G = m · g = {{ mTxt }} kg · {{ gTxt }} <span style="font-size: 17px">N/kg</span> = <span class="res">{{ FGTxt }} N</span></div>
+<div class="muted" style="font-size: 14px">Überschlag mit dem Faustwert g ≈ 10 N/kg (Erde): {{ mTxt }} kg · 10 N/kg ≈ {{ roughTxt }} N</div>
+</sc-if>
+<sc-if value="{{ isGM }}" hint-placeholder-val="{{ false }}">
+<div class="big">m = <span class="fr"><span>F_G</span><span>g</span></span> = <span class="fr"><span>{{ FGTxt }} N</span><span>{{ gTxt }} N/kg</span></span> = <span class="res">{{ mTxt }} kg</span></div>
+</sc-if>
+<sc-if value="{{ isGG }}" hint-placeholder-val="{{ false }}">
+<div class="big">g = <span class="fr"><span>F_G</span><span>m</span></span> = <span class="fr"><span>{{ FGTxt }} N</span><span>{{ mTxt }} kg</span></span> = <span class="res">{{ gTxt }} N/kg</span></div>
+<div class="muted" style="font-size: 14px">So bestimmt man den Ortsfaktor: Gewichtskraft messen, durch die Masse teilen.</div>
+</sc-if>
+<div class="muted" style="font-size: 14px">Einheit: N/kg ist dasselbe wie m/s². Erde 9,81 N/kg, Mond 1,62 N/kg.</div>
+</div>
+</section>
+
+<section class="card" style="padding: 20px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center">
+<svg width="230" height="230" viewBox="0 0 230 230" role="img" aria-label="Erdkugel: Menschen in Deutschland und Australien, die Gewichtskraft zeigt bei beiden zum Erdmittelpunkt" style="flex: none">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2410c"></path></marker></defs>
+<circle cx="115" cy="115" r="78" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"></circle>
+<path d="M70 80 q20 -20 45 -8 q15 10 5 25 q-20 10 -35 0 z M125 130 q25 -6 35 10 q-5 22 -30 18 q-12 -12 -5 -28 z" fill="#86efac" stroke="#15803d" stroke-width="1.5"></path>
+<circle cx="115" cy="115" r="4" fill="#0f172a"></circle>
+<g stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none"><circle cx="115" cy="22" r="6"></circle><path d="M115 28 v12 M107 33 h16 M115 40 l-6 0 M115 40 l6 0"></path></g>
+<g stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" fill="none"><circle cx="115" cy="208" r="6"></circle><path d="M115 202 v-12 M107 197 h16"></path></g>
+<line x1="132" y1="30" x2="132" y2="88" stroke="#c2410c" stroke-width="3" marker-end="url(#ah)"></line>
+<line x1="132" y1="200" x2="132" y2="142" stroke="#c2410c" stroke-width="3" marker-end="url(#ah)"></line>
+<text x="140" y="60" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#c2410c">F_G</text>
+<text x="140" y="175" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#c2410c">F_G</text>
+<text x="8" y="26" font-family="Inter, sans-serif" font-size="12" fill="#0f172a">Deutschland</text>
+<text x="8" y="214" font-family="Inter, sans-serif" font-size="12" fill="#0f172a">Australien</text>
+</svg>
+<div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.5">
+<div><b>Erdanziehungskraft (Schwerkraft)</b> zieht jeden Körper zum Erdmittelpunkt.</div>
+<div><b>Gewichtskraft:</b> Damit drückt ein Körper auf seine Unterlage oder zieht an seiner Aufhängung.</div>
+<div><b>„Unten“</b> heißt immer: Richtung Erdmittelpunkt. Deshalb fallen Menschen in Australien nicht herunter.</div>
+<div><b>Lot:</b> zeigt die Richtung der Gewichtskraft und steht im 90°-Winkel auf einer waagerechten Fläche.</div>
+</div>
+</section>
+</div>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div class="tag" style="color: #047857">Aufgaben aus dem Heft · Rechenschema</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Erst selbst rechnen, dann Lösung aufklappen</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="4">
+<div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font: 700 16px 'Space Grotesk', sans-serif">{{ k.title }}</div>
+<div style="font-size: 15px; line-height: 1.45">{{ k.text }}</div>
+<button class="btn" style="align-self: flex-start" onClick="{{ k.toggle }}">{{ k.btn }}</button>
+<sc-if value="{{ k.open }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="step"><b>Gegeben</b><span>{{ k.geg }}</span></div>
+<div class="step"><b>Gesucht</b><span>{{ k.ges }}</span></div>
+<div class="step"><b>Formel</b><span>{{ k.formel }}</span></div>
+<div class="step"><b>Rechnung</b><span>{{ k.rech }}</span></div>
+<div class="step"><b>Antwort</b><span style="font-weight: 600">{{ k.antw }}</span></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = Object.assign({}, this.state || {}, { m: 0.2, place: 'erde', ges: 'F', open: {} });
+    this.PLACES = {
+      erde: { name: 'Erde', g: 9.81, sky: '#dbeafe', ground: '#b7d7a8', extra: '' },
+      mond: { name: 'Mond', g: 1.62, sky: '#1e293b', ground: '#9ca3af', extra: '' },
+      mars: { name: 'Mars', g: 3.71, sky: '#fcd9bd', ground: '#c2410c', extra: '(Zusatz)' },
+      jupiter: { name: 'Jupiter', g: 24.79, sky: '#f5e6cc', ground: '#d6b98c', extra: '(Zusatz)' }
+    };
+    this.stageRef = (el) => { this.stageEl = el; };
+    this.ext = 0; this.vel = 0;
+  }
+  componentDidMount() { this.init(); }
+  componentDidUpdate() { if (!this.stage) this.init(); if (this.stage) this.applyPlace(); }
+  componentWillUnmount() { if (this.stage) this.stage.dispose(); this.stage = null; }
+
+  FG() { return this.state.m * this.PLACES[this.state.place].g; }
+  range() { const F = this.FG(); return [2.5, 5, 10, 25, 50].find((r) => F <= r * 0.98) || 50; }
+
+  init() {
+    if (this.stage || !this.stageEl || !window.PhysLab || !window.THREE) return;
+    const P = window.PhysLab, T = window.THREE;
+    const st = P.createStage(this.stageEl, { bg: '#dbeafe', yaw: 0.5, pitch: 0.18, dist: 11.5, target: new T.Vector3(0, 3.6, 0), fogNear: 30, fogFar: 80, shadowSize: 8 });
+    this.stage = st;
+    const sc = st.scene;
+    this.ground = new T.Mesh(new T.CircleGeometry(40, 48), P.mat('#b7d7a8', { rough: 1 }));
+    this.ground.rotation.x = -Math.PI / 2; this.ground.receiveShadow = true; sc.add(this.ground);
+    // Tisch + Stativ
+    const table = P.box(4, 0.2, 2.4, '#e7d3b5'); table.position.set(0, 1.0, 0); sc.add(table);
+    [[-1.8, -1], [1.8, -1], [-1.8, 1], [1.8, 1]].forEach(([x, z]) => { const l = P.box(0.12, 1, 0.12, '#a8865c'); l.position.set(x, 0.5, z); sc.add(l); });
+    const foot = P.box(1.2, 0.12, 0.8, '#334155', { metal: 0.4 }); foot.position.set(-1.2, 1.16, 0); sc.add(foot);
+    const pole = P.cyl(0.05, 0.05, 5.6, '#94a3b8', { metal: 0.7, rough: 0.3 }); pole.position.set(-1.2, 3.95, 0); sc.add(pole);
+    const arm = P.cyl(0.04, 0.04, 1.4, '#94a3b8', { metal: 0.7, rough: 0.3 }); arm.rotation.z = Math.PI / 2; arm.position.set(-0.55, 6.68, 0); sc.add(arm);
+    // Kraftmesser (Hülse oben fest)
+    this.top = 6.62;
+    const tube = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 2.0, 32, 1, true), new T.MeshStandardMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.45, roughness: 0.1, side: T.DoubleSide }));
+    tube.position.set(0, this.top - 1.0, 0); sc.add(tube);
+    const cap = P.cyl(0.19, 0.19, 0.1, '#1d4ed8'); cap.position.set(0, this.top, 0); sc.add(cap);
+    // Feder (Helix) innen
+    const pts = []; const turns = 14;
+    for (let i = 0; i <= turns * 24; i++) { const u = i / (turns * 24); const ang = u * turns * Math.PI * 2; pts.push(new T.Vector3(Math.cos(ang) * 0.11, -u, Math.sin(ang) * 0.11)); }
+    const curve = new T.CatmullRomCurve3(pts);
+    this.spring = new T.Mesh(new T.TubeGeometry(curve, turns * 24, 0.014, 6, false), P.mat('#475569', { metal: 0.8, rough: 0.3 }));
+    this.spring.position.set(0, this.top - 0.05, 0); sc.add(this.spring);
+    // Zugstange mit Skala (rot markiert)
+    this.rod = new T.Group(); sc.add(this.rod);
+    const rodM = P.cyl(0.13, 0.13, 2.0, '#fef3c7'); rodM.position.y = -1.0; this.rod.add(rodM);
+    const marker = P.cyl(0.135, 0.135, 0.03, '#dc2626'); marker.position.y = 0; this.rod.add(marker);
+    const hook = new T.Mesh(new T.TorusGeometry(0.1, 0.025, 8, 24, Math.PI * 1.5), P.mat('#475569', { metal: 0.8 })); hook.position.y = -2.15; this.rod.add(hook);
+    this.rodTicks = [];
+    // Klotz
+    this.block = new T.Group(); sc.add(this.block);
+    const bb = P.box(0.8, 0.8, 0.8, '#047857', { rough: 0.5 }); this.block.add(bb); this.blockMesh = bb;
+    const bh = new T.Mesh(new T.TorusGeometry(0.1, 0.025, 8, 24), P.mat('#475569', { metal: 0.8 })); this.block.add(bh); this.blockHook = bh;
+    this.blockLab = P.label('m', { height: 0.38 }); this.block.add(this.blockLab);
+    this.arrow = P.arrow('#ea580c', 0.06); sc.add(this.arrow);
+    this.fLab = P.label('F_G', { height: 0.42, color: '#c2410c' }); sc.add(this.fLab);
+    this.readLab = P.label('0 N', { height: 0.5, color: '#0f172a' }); sc.add(this.readLab);
+    this.curRange = null;
+    this.applyPlace();
+    st.onFrame((dt) => this.tick(dt));
+  }
+  buildTicks(range) {
+    const P = window.PhysLab, T = window.THREE;
+    this.rodTicks.forEach((o) => this.rod.remove(o)); this.rodTicks = [];
+    const L = 1.8; const steps = 5;
+    for (let i = 0; i <= steps; i++) {
+      const y = -i / steps * L - 0.05;
+      const tk = P.box(0.03, 0.02, 0.28, '#0f172a'); tk.position.set(0.13, y, 0); tk.castShadow = false; this.rod.add(tk); this.rodTicks.push(tk);
+      const lb = P.label(P.fmt(range * i / steps, 1), { height: 0.2, bg: null }); lb.position.set(0.32, y, 0.05); this.rod.add(lb); this.rodTicks.push(lb);
+    }
+  }
+  applyPlace() {
+    const T = window.THREE;
+    const p = this.PLACES[this.state.place];
+    this.stage.renderer.setClearColor(new T.Color(p.sky));
+    this.stage.scene.fog.color = new T.Color(p.sky);
+    this.ground.material.color = new T.Color(p.ground);
+    const r = this.range();
+    if (r !== this.curRange) { this.curRange = r; this.buildTicks(r); }
+  }
+  tick(dt) {
+    const T = window.THREE, P = window.PhysLab;
+    const F = this.FG(), r = this.range();
+    const target = F / r * 1.8; // sichtbare Dehnung
+    // gedämpfte Schwingung zum Gleichgewicht
+    const k = 60, c = 9;
+    this.vel += (k * (target - this.ext) - c * this.vel) * dt;
+    this.ext += this.vel * dt;
+    const e = Math.max(0, this.ext);
+    this.spring.scale.set(1, 0.15 + e, 1);
+    const rodTop = this.top - 0.05 - (0.15 + e);
+    // Stange: Skala soll aus der Hülse herausgezogen werden: Markierung oben am Hülsenrand bei 0
+    this.rod.position.set(0, rodTop, 0);
+    const sz = 0.45 + Math.cbrt(this.state.m) * 0.5;
+    this.blockMesh.scale.set(sz / 0.8, sz / 0.8, sz / 0.8);
+    const hookY = rodTop - 2.15;
+    this.block.position.set(0, hookY - 0.12 - sz / 2, 0);
+    this.blockHook.position.set(0, sz / 2 + 0.06, 0);
+    this.blockLab.position.set(0, 0, sz / 2 + 0.1);
+    this.blockLab.userData.setText(P.fmt(this.state.m, 2) + ' kg');
+    const len = Math.min(2.2, 0.25 + F * 0.12);
+    this.arrow.userData.set(new T.Vector3(0.75, this.block.position.y, 0), new T.Vector3(0, -1, 0), len);
+    this.fLab.position.set(1.45, this.block.position.y - len / 2, 0);
+    this.fLab.userData.setText('F_G = ' + P.fmt(F, 2) + ' N');
+    this.readLab.position.set(-0.9, this.top - 1.0, 0.3);
+    this.readLab.userData.setText('Anzeige: ' + P.fmt(F * Math.max(0, this.ext) / Math.max(target, 1e-6), 2) + ' N');
+  }
+  renderVals() {
+    const P = window.PhysLab || { fmt: (x) => String(x) };
+    const f = P.fmt, st = this.state, pl = this.PLACES[st.place];
+    const FG = st.m * pl.g;
+    const sel = (k, v) => (k === v ? 'on' : '');
+    const places = Object.keys(this.PLACES).map((id) => ({ name: this.PLACES[id].name, gTxt: f(this.PLACES[id].g, 2), extra: this.PLACES[id].extra, cls: sel(st.place, id), pick: () => this.setState({ place: id }) }));
+    const maxF = st.m * 24.79;
+    const colors = { erde: '#1d4ed8', mond: '#64748b', mars: '#c2410c', jupiter: '#a16207' };
+    const bars = Object.keys(this.PLACES).map((id) => { const F = st.m * this.PLACES[id].g; return { name: this.PLACES[id].name, w: Math.max(1, F / maxF * 100) + '%', color: colors[id], txt: f(F, 2), weight: st.place === id ? '700' : '400' }; });
+    const open = st.open;
+    const mk = (id, o) => Object.assign(o, { open: !!open[id], btn: open[id] ? 'Lösung zuklappen' : 'Lösung zeigen', toggle: () => this.setState({ open: Object.assign({}, open, { [id]: !open[id] }) }) });
+    const tasks = [
+      mk('g1', { title: 'Klotz auf der Erde', text: 'Ein Klotz hat die Masse m = 0,2 kg. Wie groß ist seine Gewichtskraft auf der Erde?', geg: 'm = 0,2 kg; g = 9,81 N/kg', ges: 'Gewichtskraft F_G', formel: 'F_G = m · g', rech: 'F_G = 0,2 kg · 9,81 N/kg = 1,962 N ≈ 2 N', antw: 'Der Klotz hat auf der Erde eine Gewichtskraft von etwa 2 N.' }),
+      mk('g2', { title: 'Derselbe Klotz auf dem Mond', text: 'Wie groß ist die Gewichtskraft desselben Klotzes (0,2 kg) auf dem Mond? Was passiert mit der Masse?', geg: 'm = 0,2 kg; g = 1,62 N/kg', ges: 'Gewichtskraft F_G', formel: 'F_G = m · g', rech: 'F_G = 0,2 kg · 1,62 N/kg ≈ 0,32 N', antw: 'Auf dem Mond sind es nur etwa 0,32 N. Die Masse bleibt 0,2 kg.' }),
+      mk('g3', { title: 'Zusatz: Masse gesucht', text: 'Ein Koffer zieht auf der Erde mit 230 N an der Kofferwaage. Welche Masse hat er?', geg: 'F_G = 230 N; g = 9,81 N/kg', ges: 'Masse m', formel: 'F_G = m · g  →  umgestellt: m = F_G : g', rech: 'm = 230 N : 9,81 N/kg ≈ 23,4 kg', antw: 'Der Koffer hat eine Masse von etwa 23,4 kg.' }),
+      mk('g4', { title: 'Zusatz: Ortsfaktor gesucht', text: 'Auf einem unbekannten Planeten zeigt der Kraftmesser für 2 kg genau 7,42 N an. Wie groß ist g dort? Welcher Planet könnte das sein?', geg: 'm = 2 kg; F_G = 7,42 N', ges: 'Ortsfaktor g', formel: 'F_G = m · g  →  umgestellt: g = F_G : m', rech: 'g = 7,42 N : 2 kg = 3,71 N/kg', antw: 'g = 3,71 N/kg, das passt zum Mars.' })
+    ];
+    return {
+      stageRef: this.stageRef,
+      placeName: pl.name, m: st.m, mTxt: f(st.m, 2), mgTxt: f(st.m * 1000, 0), gTxt: f(pl.g, 2), FGTxt: f(FG, 2), roughTxt: f(st.m * 10, 2),
+      rangeTxt: f(this.range(), 1),
+      onM: (e) => this.setState({ m: parseFloat(e.target.value) }),
+      places, bars,
+      cF: sel(st.ges, 'F'), cM: sel(st.ges, 'm'), cG: sel(st.ges, 'g'),
+      gF: () => this.setState({ ges: 'F' }), gM: () => this.setState({ ges: 'm' }), gG: () => this.setState({ ges: 'g' }),
+      isGF: st.ges === 'F', isGM: st.ges === 'm', isGG: st.ges === 'g',
+      tasks
+    };
+  }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>

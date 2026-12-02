@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kraftgesetz F = m · a</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+
+<script src="assets/three.min.js"></script>
+<script src="assets/physlab.js"></script>
+</head>
+<body>
+<div id="dc-root"></div>
+<template id="dc-template">
+<div style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px 28px 48px; display: flex; flex-direction: column; gap: 20px">
+
+<nav aria-label="Szenen" style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><a href="index.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← Übersicht</a><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="bewegung.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">← 1. Bewegung</a><a href="gewichtskraft.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: 600 14px Inter, sans-serif; text-decoration: none; color: #0f172a">3. Gewichtskraft →</a></div></nav>
+
+<header style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag" style="color: #c2410c">Physik Klasse 9 · Szene 2 von 5</div>
+<h1 style="margin: 0; font: 700 34px 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Kräfte und Kraftgesetz: F = m · a</h1>
+<p class="muted" style="margin: 0; font-size: 16px; max-width: 860px">Auf glattem Eis gibt es fast keine Reibung. Eine Kraft schiebt den Block an. Je größer die Kraft und je kleiner die Masse, desto stärker die Beschleunigung. Die halb durchsichtigen Blöcke zeigen die Position alle 0,5 s.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+<div class="card" style="flex: 999 1 620px; min-width: 0; overflow: hidden; position: relative">
+<div ref="{{ stageRef }}" style="width: 100%; height: 440px; background: #e8eef6"></div>
+<div style="position: absolute; left: 14px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none">
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">t = {{ tTxt }} s</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #c2410c">F = {{ FTxt }} N</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif">m = {{ mTxt }} kg</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #6d28d9">a = {{ aTxt }} m/s²</div>
+<div style="background: rgba(255,255,255,0.94); border-radius: 10px; padding: 8px 12px; font: 600 15px 'Space Grotesk', sans-serif; color: #1d4ed8">v = {{ vNowTxt }} m/s</div>
+</div>
+</div>
+
+<div class="card" style="flex: 1 1 320px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Kraft F<span class="val" style="color: #c2410c">{{ FTxt }} N</span></span>
+<input type="range" min="0" max="20" step="1" value="{{ F }}" onChange="{{ onF }}" style="accent-color: #c2410c">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px">
+<span class="lbl">Masse m<span class="val">{{ mTxt }} kg</span></span>
+<input type="range" min="1" max="10" step="0.5" value="{{ m }}" onChange="{{ onM }}">
+</label>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Vergleichsbahn (Je-desto-Regel)</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ cmpOpts }}" as="o" hint-placeholder-count="4">
+<button class="btn {{ o.cls }}" style="min-height: 44px; font-size: 13px; padding: 0 8px" onClick="{{ o.pick }}">{{ o.name }}</button>
+</sc-for>
+</div>
+</div>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px; min-height: 44px; line-height: 1.35"><input type="checkbox" checked="{{ cutoff }}" onChange="{{ toggleCut }}" style="width: 20px; height: 20px; accent-color: #c2410c; flex: none"> Kraft nach 1 s abschalten (Trägheit testen)</label>
+<div style="display: flex; gap: 8px">
+<button class="btn pri" style="flex: 1" onClick="{{ toggleRun }}">{{ runLabel }}</button>
+<button class="btn" onClick="{{ reset }}">Zurück</button>
+</div>
+<sc-if value="{{ hasCmp }}" hint-placeholder-val="{{ false }}">
+<div class="hint" style="border-color: #c4b5fd; background: #f5f3ff"><b>{{ cmpTitle }}</b><br>{{ cmpText }}</div>
+</sc-if>
+<sc-if value="{{ cutoff }}" hint-placeholder-val="{{ false }}">
+<div class="hint">Nach 1 s wirkt keine Kraft mehr. Der Block gleitet mit konstanter Geschwindigkeit weiter, die Abstände der Geisterbilder werden gleich. Das ist die <b>Trägheit</b>.</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 20px">
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div class="tag" style="color: #c2410c">Formel · Kraftgesetz</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Was ist gesucht? Tippe die passende Umformung an.</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button class="chip {{ cF }}" onClick="{{ gF }}">F = m · a</button>
+<button class="chip {{ cA }}" onClick="{{ gA }}">a = <span class="fr"><span>F</span><span>m</span></span></button>
+<button class="chip {{ cM }}" onClick="{{ gM }}">m = <span class="fr"><span>F</span><span>a</span></span></button>
+</div>
+<div style="background: #f8fafc; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div class="muted" style="font-size: 13px; font-weight: 600">Eingesetzt mit den Werten aus dem Experiment</div>
+<sc-if value="{{ isGF }}" hint-placeholder-val="{{ false }}">
+<div class="big">F = m · a = {{ mTxt }} kg · {{ aTxt }} <span style="font-size: 17px">m/s²</span> = <span class="res">{{ FTxt }} N</span></div>
+</sc-if>
+<sc-if value="{{ isGA }}" hint-placeholder-val="{{ true }}">
+<div class="big">a = <span class="fr"><span>F</span><span>m</span></span> = <span class="fr"><span>{{ FTxt }} N</span><span>{{ mTxt }} kg</span></span> = <span class="res">{{ aTxt }} m/s²</span></div>
+</sc-if>
+<sc-if value="{{ isGM }}" hint-placeholder-val="{{ false }}">
+<div class="big">m = <span class="fr"><span>F</span><span>a</span></span> = <span class="fr"><span>{{ FTxt }} N</span><span>{{ aTxt }} m/s²</span></span> = <span class="res">{{ mFromTxt }}</span></div>
+</sc-if>
+<div class="muted" style="font-size: 14px">Einheit: 1 N = 1 kg · 1 m/s². Ein Newton beschleunigt 1 kg um 1 m/s².</div>
+</div>
+</section>
+
+<section class="card" style="padding: 20px 18px 10px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font: 700 19px 'Space Grotesk', sans-serif">v-t-Diagramm <span class="muted" style="font: 500 14px Inter">Steigung = Beschleunigung a</span></h2>
+<canvas ref="{{ cvRef }}" style="width: 100%; height: 280px; display: block" role="img" aria-label="v-t-Diagramm beider Blöcke"></canvas>
+<div style="display: flex; gap: 18px; font-size: 13px; padding-bottom: 8px; flex-wrap: wrap">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 4px; background: #c2410c; border-radius: 2px"></span>Block A</span>
+<sc-if value="{{ hasCmp }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 4px; background: #6d28d9; border-radius: 2px"></span>Block B (Vergleich)</span></sc-if>
+</div>
+</section>
+</div>
+
+<section class="card" style="padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag" style="color: #c2410c">Woran erkennt man eine Kraft?</div>
+<div style="font-size: 15px; line-height: 1.5"><b>Bewegungsänderung:</b> schneller, langsamer oder andere Richtung.<br><b>Verformung:</b> elastisch (geht zurück, z. B. Feder) oder plastisch (bleibt, z. B. Knete).</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag" style="color: #c2410c">Kraftpfeil</div>
+<div style="font-size: 15px; line-height: 1.5">Länge = Betrag der Kraft<br>Pfeilrichtung = Richtung<br>Pfeilanfang = Angriffspunkt<br>Einheit: Newton (N), gemessen mit dem Federkraftmesser</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div class="tag" style="color: #c2410c">Trägheit &amp; Wechselwirkung</div>
+<div style="font-size: 15px; line-height: 1.5">Ohne Kraft bleibt ein Körper in Ruhe oder fährt gleichförmig weiter.<br>Drückt A auf B, drückt B gleich stark in Gegenrichtung auf A.</div>
+</div>
+</section>
+
+<section class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div class="tag" style="color: #c2410c">Aufgaben aus dem Heft · Rechenschema</div>
+<h2 style="margin: 0; font: 700 21px 'Space Grotesk', sans-serif">Erst selbst rechnen, dann Lösung aufklappen</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="4">
+<div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font: 700 16px 'Space Grotesk', sans-serif">{{ k.title }}</div>
+<div style="font-size: 15px; line-height: 1.45">{{ k.text }}</div>
+<button class="btn" style="align-self: flex-start" onClick="{{ k.toggle }}">{{ k.btn }}</button>
+<sc-if value="{{ k.open }}" hint-placeholder-val="{{ false }}">
+<div>
+<div class="step"><b>Gegeben</b><span>{{ k.geg }}</span></div>
+<div class="step"><b>Gesucht</b><span>{{ k.ges }}</span></div>
+<div class="step"><b>Formel</b><span>{{ k.formel }}</span></div>
+<div class="step"><b>Rechnung</b><span>{{ k.rech }}</span></div>
+<div class="step"><b>Antwort</b><span style="font-weight: 600">{{ k.antw }}</span></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</template>
+<script type="text/x-dc">
+class Component extends DCLogic {
+  constructor(...args) {
+    super(...args);
+    this.state = Object.assign({}, this.state || {}, { F: 6, m: 2, t: 0, running: false, cmp: '2F', cutoff: false, ges: 'a', open: {} });
+    this.TMAX = 3;
+    this.stageRef = (el) => { this.stageEl = el; };
+    this.cvRef = (el) => { this.cv = el; };
+  }
+  cmpParams() {
+    const { F, m, cmp } = this.state;
+    if (cmp === '2F') return { F: 2 * F, m };
+    if (cmp === '2m') return { F, m: 2 * m };
+    if (cmp === 'same') return { F, m };
+    return null;
+  }
+  // Bewegung mit optionalem Abschalten der Kraft nach 1 s
+  motion(t, F, m) {
+    const a = F / m;
+    if (this.state.cutoff && t > 1) { const v1 = a, s1 = 0.5 * a; return { s: s1 + v1 * (t - 1), v: v1, a: 0 }; }
+    return { s: 0.5 * a * t * t, v: a * t, a };
+  }
+  componentDidMount() { this.init(); this.draw(); this._r = () => this.draw(); window.addEventListener('resize', this._r); }
+  componentDidUpdate() { if (!this.stage) this.init(); this.draw(); }
+  componentWillUnmount() { if (this.stage) this.stage.dispose(); this.stage = null; window.removeEventListener('resize', this._r); }
+
+  makeBlock(color) {
+    const P = window.PhysLab, T = window.THREE;
+    const g = new T.Group();
+    const b = P.box(1, 1, 1, color, { rough: 0.35, metal: 0.1 }); g.add(b);
+    g.userData.body = b;
+    const lab = P.label('m', { height: 0.6 }); g.add(lab); g.userData.lab = lab;
+    const ghosts = [];
+    for (let i = 0; i <= 6; i++) {
+      const gm = new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color, transparent: true, opacity: 0.22, roughness: 0.4 }));
+      this.stage.scene.add(gm); ghosts.push(gm);
+    }
+    g.userData.ghosts = ghosts;
+    const arr = P.arrow('#ea580c', 0.08); this.stage.scene.add(arr); g.userData.arrow = arr;
+    const fl = P.label('F', { height: 0.55, color: '#c2410c' }); this.stage.scene.add(fl); g.userData.flab = fl;
+    this.stage.scene.add(g);
+    return g;
+  }
+  init() {
+    if (this.stage || !this.stageEl || !window.PhysLab || !window.THREE) return;
+    const P = window.PhysLab, T = window.THREE;
+    this.stage = P.createStage(this.stageEl, { bg: '#e6eef7', yaw: 0.55, pitch: 0.42, dist: 17, fogNear: 50, fogFar: 140, shadowSize: 20 });
+    const sc = this.stage.scene;
+    const ice = new T.Mesh(new T.PlaneGeometry(140, 14), new T.MeshStandardMaterial({ color: '#dbeefe', roughness: 0.08, metalness: 0.05 }));
+    ice.rotation.x = -Math.PI / 2; ice.position.set(55, 0, 0); ice.receiveShadow = true; sc.add(ice);
+    const snow = new T.Mesh(new T.PlaneGeometry(400, 200), P.mat('#f8fafc', { rough: 1 }));
+    snow.rotation.x = -Math.PI / 2; snow.position.y = -0.02; sc.add(snow);
+    [-7, 7].forEach((z) => { const bd = P.box(140, 0.6, 0.3, '#ffffff'); bd.position.set(55, 0.3, z); sc.add(bd); });
+    for (let x = 0; x <= 120; x += 5) {
+      const ln = new T.Mesh(new T.PlaneGeometry(0.08, 13), P.mat(x % 10 === 0 ? '#93c5fd' : '#cfe3fb'));
+      ln.rotation.x = -Math.PI / 2; ln.position.set(x, 0.01, 0); sc.add(ln);
+      if (x % 10 === 0) { const l = P.label(x + ' m', { height: 0.7 }); l.position.set(x, 1.3, -7.2); sc.add(l); }
+    }
+    const lane = new T.Mesh(new T.PlaneGeometry(140, 0.1), P.mat('#93c5fd')); lane.rotation.x = -Math.PI / 2; lane.position.set(55, 0.012, 0); sc.add(lane);
+    this.A = this.makeBlock('#1d4ed8');
+    this.B = this.makeBlock('#6d28d9');
+    this.stage.setFollow(() => new T.Vector3((this.A.position.x + (this.B.visible ? this.B.position.x : this.A.position.x)) / 2, 0.8, 0));
+    this.stage.onFrame((dt) => this.tick(dt));
+  }
+  placeBlock(g, F, m, z, t, visible) {
+    const T = window.THREE, P = window.PhysLab;
+    g.visible = visible;
+    const sz = Math.cbrt(m / 2) * 1.3;
+    g.userData.body.scale.set(sz, sz, sz); g.userData.body.position.y = sz / 2;
+    g.userData.lab.position.set(0, sz + 0.45, 0);
+    g.userData.lab.userData.setText(P.fmt(m, 1) + ' kg');
+    const mo = this.motion(t, F, m);
+    g.position.set(mo.s + sz / 2, 0, z);
+    const on = !(this.state.cutoff && t > 1) && F > 0;
+    const len = F * 0.18;
+    g.userData.arrow.visible = visible && on;
+    if (visible && on) g.userData.arrow.userData.set(new T.Vector3(mo.s - len, sz / 2, z), new T.Vector3(1, 0, 0), len);
+    g.userData.flab.visible = visible && on;
+    g.userData.flab.position.set(mo.s - len / 2, sz / 2 + 0.6, z);
+    g.userData.flab.userData.setText('F = ' + P.fmt(F, 1) + ' N');
+    g.userData.ghosts.forEach((gm, i) => {
+      const tt = i * 0.5;
+      gm.visible = visible && tt <= t + 1e-6 && i > 0;
+      const s = this.motion(tt, F, m).s;
+      gm.scale.set(sz, sz, sz); gm.position.set(s + sz / 2, sz / 2, z);
+    });
+  }
+  tick(dt) {
+    const st = this.state;
+    if (st.running) { const t = Math.min(this.TMAX, st.t + dt); this.setState({ t, running: t < this.TMAX }); }
+    const t = this.state.t;
+    const cp = this.cmpParams();
+    this.placeBlock(this.A, st.F, st.m, cp ? -2.6 : 0, t, true);
+    this.placeBlock(this.B, cp ? cp.F : 1, cp ? cp.m : 1, 2.6, t, !!cp);
+  }
+  draw() {
+    const P = window.PhysLab; if (!P || !this.cv) return;
+    const st = this.state, TM = this.TMAX;
+    const cp = this.cmpParams();
+    const ser = (F, m, color) => { const p = []; const n = 90; for (let i = 0; i <= n; i++) { const t = i / n * Math.max(st.t, 0.0001); p.push([t, this.motion(t, F, m).v]); } return { pts: p, color, width: 3 }; };
+    const vmax = Math.max(1, this.motion(TM, st.F, st.m).v, cp ? this.motion(TM, cp.F, cp.m).v : 0);
+    P.plot(this.cv, {
+      xmin: 0, xmax: TM, ymin: 0, ymax: vmax * 1.08, xlabel: 't in s', ylabel: 'v in m/s',
+      series: [ser(st.F, st.m, '#c2410c'), cp ? ser(cp.F, cp.m, '#6d28d9') : null].filter(Boolean)
+    });
+  }
+  renderVals() {
+    const P = window.PhysLab || { fmt: (x) => String(x), fmtF: (x) => String(x) };
+    const f = P.fmt, st = this.state;
+    const a = st.F / st.m;
+    const cp = this.cmpParams();
+    const sel = (k, v) => (k === v ? 'on' : '');
+    const cmpOpts = [
+      { id: 'none', name: 'Keine' }, { id: '2F', name: 'Doppelte Kraft' }, { id: '2m', name: 'Doppelte Masse' }, { id: 'same', name: 'Gleich wie A' }
+    ].map((o) => Object.assign(o, { cls: sel(st.cmp, o.id), pick: () => this.setState({ cmp: o.id, t: 0, running: false }) }));
+    let cmpTitle = '', cmpText = '';
+    if (cp) {
+      const aB = cp.F / cp.m;
+      if (st.cmp === '2F') { cmpTitle = 'Gleiche Masse, doppelte Kraft → doppelte Beschleunigung'; cmpText = 'B: a = ' + f(cp.F, 1) + ' N : ' + f(cp.m, 1) + ' kg = ' + f(aB, 2) + ' m/s² = 2 · ' + f(a, 2) + ' m/s²'; }
+      if (st.cmp === '2m') { cmpTitle = 'Gleiche Kraft, doppelte Masse → halbe Beschleunigung'; cmpText = 'B: a = ' + f(cp.F, 1) + ' N : ' + f(cp.m, 1) + ' kg = ' + f(aB, 2) + ' m/s² = ' + f(a, 2) + ' m/s² : 2'; }
+      if (st.cmp === 'same') { cmpTitle = 'Gleiche Masse, gleiche Kraft → gleiche Beschleunigung'; cmpText = 'Beide Blöcke fahren genau gleich: a = ' + f(aB, 2) + ' m/s².'; }
+    }
+    const open = st.open;
+    const mk = (id, o) => Object.assign(o, { open: !!open[id], btn: open[id] ? 'Lösung zuklappen' : 'Lösung zeigen', toggle: () => this.setState({ open: Object.assign({}, open, { [id]: !open[id] }) }) });
+    const tasks = [
+      mk('k1', { title: 'Fußball (Beschleunigung gesucht)', text: 'Ein Fußball mit m = 0,4 kg wird mit F = 80 N geschossen. Wie groß ist die Beschleunigung?', geg: 'm = 0,4 kg; F = 80 N', ges: 'Beschleunigung a', formel: 'F = m · a  →  umgestellt: a = F : m', rech: 'a = 80 N : 0,4 kg = 200 m/s²', antw: 'Der Ball wird mit 200 m/s² beschleunigt.' }),
+      mk('k2', { title: 'Auto (Kraft gesucht)', text: 'Ein Auto mit m = 1 200 kg beschleunigt mit a = 2 m/s². Welche Kraft ist nötig?', geg: 'm = 1 200 kg; a = 2 m/s²', ges: 'Kraft F', formel: 'F = m · a', rech: 'F = 1 200 kg · 2 m/s² = 2 400 N', antw: 'Es ist eine Kraft von 2 400 N (= 2,4 kN) nötig.' }),
+      mk('k3', { title: 'Masse gesucht', text: 'Eine Kraft von F = 60 N beschleunigt einen Körper mit a = 12 m/s². Wie groß ist seine Masse?', geg: 'F = 60 N; a = 12 m/s²', ges: 'Masse m', formel: 'F = m · a  →  umgestellt: m = F : a', rech: 'm = 60 N : 12 m/s² = 5 kg', antw: 'Der Körper hat eine Masse von 5 kg.' }),
+      mk('k4', { title: 'Zusatz: Je-desto', text: 'Ein Schlitten (m = 30 kg) wird mit 45 N gezogen. Wie ändert sich a, wenn sich ein zweites Kind (30 kg) dazusetzt?', geg: 'm₁ = 30 kg; m₂ = 60 kg; F = 45 N', ges: 'a₁ und a₂', formel: 'a = F : m', rech: 'a₁ = 45 N : 30 kg = 1,5 m/s²;  a₂ = 45 N : 60 kg = 0,75 m/s²', antw: 'Doppelte Masse bei gleicher Kraft: Die Beschleunigung halbiert sich auf 0,75 m/s².' })
+    ];
+    const mo = this.motion(st.t, st.F, st.m);
+    return {
+      stageRef: this.stageRef, cvRef: this.cvRef,
+      tTxt: P.fmtF(st.t, 1), F: st.F, m: st.m, FTxt: f(st.F, 1), mTxt: f(st.m, 1), aTxt: f(a, 2), vNowTxt: f(mo.v, 2),
+      mFromTxt: a < 1e-9 ? 'nicht lösbar, weil a = 0' : f(st.F / a, 2) + ' kg',
+      onF: (e) => this.setState({ F: parseFloat(e.target.value), t: 0, running: false }),
+      onM: (e) => this.setState({ m: parseFloat(e.target.value), t: 0, running: false }),
+      cmpOpts, hasCmp: !!cp, cmpTitle, cmpText,
+      cutoff: st.cutoff, toggleCut: () => this.setState({ cutoff: !st.cutoff, t: 0, running: false }),
+      toggleRun: () => { if (st.t >= this.TMAX) this.setState({ t: 0, running: true }); else this.setState({ running: !st.running }); },
+      runLabel: st.running ? 'Pause' : (st.t > 0 && st.t < this.TMAX ? 'Weiter' : 'Anschieben'),
+      reset: () => this.setState({ t: 0, running: false }),
+      cF: sel(st.ges, 'F'), cA: sel(st.ges, 'a'), cM: sel(st.ges, 'm'),
+      gF: () => this.setState({ ges: 'F' }), gA: () => this.setState({ ges: 'a' }), gM: () => this.setState({ ges: 'm' }),
+      isGF: st.ges === 'F', isGA: st.ges === 'a', isGM: st.ges === 'm',
+      tasks
+    };
+  }
+}
+</script>
+<script src="assets/dc-lite.js"></script>
+</body>
+</html>
